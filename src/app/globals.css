@@ -46,6 +46,7 @@
   --color-gold-soft: var(--gold-soft);
   --font-sans: var(--font-tamil-sans), system-ui, sans-serif;
   --font-serif: var(--font-tamil-serif), Georgia, serif;
+  --font-bismillah: var(--font-amiri), "Amiri", "Scheherazade New", serif;
   --font-arabic: var(--font-alqalam), "Scheherazade New", "Traditional Arabic", serif;
 }
 
@@ -67,6 +68,13 @@ body {
   line-height: 2.1;
   direction: rtl;
   text-align: right;
+  unicode-bidi: isolate;
+}
+
+.bismillah {
+  font-family: var(--font-bismillah);
+  line-height: 1.6;
+  direction: rtl;
   unicode-bidi: isolate;
 }
 

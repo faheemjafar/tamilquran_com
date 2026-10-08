@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ProgressCard } from "@/components/ProgressCard";
 import { SuraCard } from "@/components/SuraCard";
-import { BISMILLAH } from "@/lib/arabic";
+import { BismillahArt } from "@/components/BismillahArt";
 import { getProgress } from "@/lib/db";
 import { SITE_TAGLINE, TRANSLATOR } from "@/lib/site";
 import { SURAS } from "@/lib/suras";
@@ -16,9 +16,7 @@ export default async function HomePage() {
   return (
     <div className="mx-auto max-w-5xl px-4">
       <section className="pattern -mx-4 border-b border-line px-4 py-12 text-center sm:py-16">
-        <p className="arabic mx-auto !text-3xl text-accent sm:!text-4xl" lang="ar">
-          {BISMILLAH}
-        </p>
+        <BismillahArt />
         <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
           திருக்குர்ஆன், தமிழில்
         </h1>

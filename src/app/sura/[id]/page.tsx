@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReadingSettings } from "@/components/ReadingSettings";
 import { Verse } from "@/components/Verse";
-import { BISMILLAH, getArabicAya, getAyaCount, hasBismillahHeading } from "@/lib/arabic";
+import { BismillahArt } from "@/components/BismillahArt";
+import { getArabicAya, getAyaCount, hasBismillahHeading } from "@/lib/arabic";
 import { getProgress, getSuraTranslation } from "@/lib/db";
 import { getSuraMeta, PLACE_TA, SURA_COUNT, SURAS } from "@/lib/suras";
 
@@ -109,9 +110,9 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
       </div>
 
       {hasBismillahHeading(id) && (
-        <p className="arabic mt-8 !text-center !text-3xl text-fg/90" lang="ar">
-          {BISMILLAH}
-        </p>
+        <div className="mt-8">
+          <BismillahArt size="md" />
+        </div>
       )}
 
       <div className="mt-4 divide-y divide-line">

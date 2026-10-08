@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Tamil, Noto_Serif_Tamil } from "next/font/google";
+import { Amiri, Noto_Sans_Tamil, Noto_Serif_Tamil } from "next/font/google";
 import localFont from "next/font/local";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -15,6 +15,13 @@ const tamilSans = Noto_Sans_Tamil({
 const tamilSerif = Noto_Serif_Tamil({
   variable: "--font-tamil-serif",
   subsets: ["tamil", "latin"],
+  display: "swap",
+});
+
+const amiri = Amiri({
+  variable: "--font-amiri",
+  subsets: ["arabic"],
+  weight: "400",
   display: "swap",
 });
 
@@ -39,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ta"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${tamilSans.variable} ${tamilSerif.variable} ${arabic.variable} h-full antialiased`}
+      className={`${tamilSans.variable} ${tamilSerif.variable} ${arabic.variable} ${amiri.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />

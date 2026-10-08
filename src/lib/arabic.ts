@@ -3,7 +3,8 @@ import raw from "@/data/arabic_uthmani.json";
 type Raw = { sura: Record<string, { aya: Record<string, string> }> };
 const ARABIC = raw as Raw;
 
-export const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+// Taken from 1:1 so the diacritics match the prefix used in the other suras exactly.
+export const BISMILLAH = ARABIC.sura["1"].aya["1"];
 
 export function getAyaCount(sura: number): number {
   return Object.keys(ARABIC.sura[String(sura)]?.aya ?? {}).length;
