@@ -22,11 +22,14 @@ export default async function HomePage() {
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-balance text-muted">
           {SITE_TAGLINE}. அரபு மூலத்திலிருந்து நேரடியாக, எளிய எழுத்துத் தமிழில்,
-          வசனம் வசனமாக மொழிபெயர்க்கப்பட்டு வருகிறது. மொழிபெயர்ப்பாளர்:{" "}
+          வசனம் வசனமாக மொழிபெயர்க்கப்பட்டு வருகிறது.
+        </p>
+        <p className="mt-3 text-muted">
+          மொழிபெயர்ப்பாளர்:{" "}
           <Link href="/about" className="font-medium text-fg underline-offset-4 hover:underline">
             {TRANSLATOR.ta}
           </Link>{" "}
-          ({TRANSLATOR.en}).
+          ({TRANSLATOR.en})
         </p>
         {continueFrom && (
           <div className="mt-6 flex flex-wrap justify-center gap-3">
