@@ -3,7 +3,7 @@ import { ProgressCard } from "@/components/ProgressCard";
 import { SuraCard } from "@/components/SuraCard";
 import { BismillahArt } from "@/components/BismillahArt";
 import { getProgress } from "@/lib/db";
-import { SITE_TAGLINE, TRANSLATOR } from "@/lib/site";
+import { TRANSLATOR } from "@/lib/site";
 import { SURAS } from "@/lib/suras";
 
 export const revalidate = 60;
@@ -21,8 +21,7 @@ export default async function HomePage() {
           திருக்குர்ஆன், தமிழில்
         </h1>
         <p className="mx-auto mt-2 max-w-3xl text-pretty text-sm text-muted sm:text-base">
-          {SITE_TAGLINE}. அரபு மூலத்திலிருந்து நேரடியாக, எளிய எழுத்துத் தமிழில்,
-          வசனம் வசனமாக மொழிபெயர்க்கப்பட்டு வருகிறது.
+          அரபு மூலத்திலிருந்து நேரடியாக எளிய தமிழில் வசனம் வசனமாக மொழிபெயர்க்கப்பட்டு வருகிறது.
         </p>
         <p className="mt-1.5 text-sm text-muted">
           மொழிபெயர்ப்பாளர்:{" "}

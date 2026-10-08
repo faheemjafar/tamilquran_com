@@ -5,7 +5,7 @@ import { ReadingSettings } from "@/components/ReadingSettings";
 import { Verse } from "@/components/Verse";
 import { BismillahArt } from "@/components/BismillahArt";
 import { getArabicAya, getAyaCount, hasBismillahHeading } from "@/lib/arabic";
-import { getProgress, getSuraTranslation } from "@/lib/db";
+import { getProgress, getSuraTranslation, type Progress } from "@/lib/db";
 import { getSuraMeta, PLACE_TA, SURA_COUNT, SURAS } from "@/lib/suras";
 
 export const revalidate = 60;
@@ -25,36 +25,46 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-function SuraNav({ id }: { id: number }) {
-  const prev = id > 1 ? SURAS[id - 2] : null;
-  const next = id < SURA_COUNT ? SURAS[id] : null;
-  const cls =
-    "flex min-w-0 items-center gap-2 rounded-lg border border-line bg-elev px-3 py-2 text-sm transition hover:bg-soft";
+function NavLink({ id, dir, progress }: { id: number; dir: "prev" | "next"; progress: Progress }) {
+  const meta = SURAS[id - 1];
+  const pending = progress.suras[id - 1].status === "pending";
+  const arrow = <span aria-hidden>{dir === "prev" ? "←" : "→"}</span>;
+  const label = (
+    <span className="truncate">
+      {meta.id}. {meta.ta}
+      {pending && <span className="ml-1.5 text-xs text-muted">· விரைவில்</span>}
+    </span>
+  );
+  const cls = "flex min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm";
+  if (pending)
+    return (
+      <span
+        aria-disabled
+        title="இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு இன்னும் தொடங்கப்படவில்லை"
+        className={`${cls} cursor-not-allowed border-dashed border-line bg-bg text-muted`}
+      >
+        {dir === "prev" && arrow}
+        {label}
+        {dir === "next" && arrow}
+      </span>
+    );
+  return (
+    <Link href={`/sura/${id}`} className={`${cls} border-line bg-elev transition hover:bg-soft`}>
+      {dir === "prev" && arrow}
+      {label}
+      {dir === "next" && arrow}
+    </Link>
+  );
+}
+
+function SuraNav({ id, progress }: { id: number; progress: Progress }) {
   return (
     <nav aria-label="அத்தியாய வழிசெலுத்தல்" className="flex items-center justify-between gap-3">
-      {prev ? (
-        <Link href={`/sura/${prev.id}`} className={cls}>
-          <span aria-hidden>←</span>
-          <span className="truncate">
-            {prev.id}. {prev.ta}
-          </span>
-        </Link>
-      ) : (
-        <span />
-      )}
+      {id > 1 ? <NavLink id={id - 1} dir="prev" progress={progress} /> : <span />}
       <Link href="/#suras" className="text-sm text-muted hover:text-fg">
         அனைத்தும்
       </Link>
-      {next ? (
-        <Link href={`/sura/${next.id}`} className={cls}>
-          <span className="truncate">
-            {next.id}. {next.ta}
-          </span>
-          <span aria-hidden>→</span>
-        </Link>
-      ) : (
-        <span />
-      )}
+      {id < SURA_COUNT ? <NavLink id={id + 1} dir="next" progress={progress} /> : <span />}
     </nav>
   );
 }
@@ -77,7 +87,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
-      <SuraNav id={id} />
+      <SuraNav id={id} progress={progress} />
 
       <header className="mt-6 rounded-2xl border border-line bg-elev p-6 text-center shadow-sm">
         <p className="text-xs uppercase tracking-[0.25em] text-muted">ஸூரா {id}</p>
@@ -97,6 +107,11 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
               {done} / {total} வசனங்கள் மொழிபெயர்க்கப்பட்டுள்ளன; மீதமுள்ளவை நடைபெற்று வருகின்றன, இன்ஷா அல்லாஹ்.
             </p>
           </div>
+        )}
+        {sp.status === "pending" && (
+          <p className="mt-3 inline-block rounded-full bg-soft px-3 py-1 text-xs text-muted">
+            இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு விரைவில் தொடங்கப்படும், இன்ஷா அல்லாஹ்.
+          </p>
         )}
         {sp.status === "completed" && (
           <p className="mt-3 inline-block rounded-full bg-accent-soft px-3 py-1 text-xs text-accent">
@@ -118,10 +133,12 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
       <div className="mt-4 divide-y divide-line">
         {verses.map((v) => (
           <div key={v.aya}>
-            {firstPending === v.aya && firstPending <= total && (
+            {firstPending === v.aya && (
               <div className="my-4 rounded-xl border border-dashed border-gold/50 bg-gold-soft/60 px-4 py-3 text-sm">
                 <p className="font-medium">
-                  வசனம் {firstPending - 1} வரை மட்டுமே மொழிபெயர்ப்பு நிறைவுற்றுள்ளது.
+                  {firstPending > 1
+                    ? `வசனம் ${firstPending - 1} வரை மட்டுமே மொழிபெயர்ப்பு நிறைவுற்றுள்ளது.`
+                    : "இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு இன்னும் தொடங்கப்படவில்லை."}
                 </p>
                 <p className="mt-0.5 text-muted">
                   அரபு மூலம் மட்டும் கீழே உள்ளது; தமிழ் மொழிபெயர்ப்பு ஒவ்வொரு வசனமாகச்
@@ -138,7 +155,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
         ۞
       </p>
       <div className="mt-6">
-        <SuraNav id={id} />
+        <SuraNav id={id} progress={progress} />
       </div>
     </div>
   );

@@ -46,7 +46,7 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
       {pending ? (
         <p className="mt-3 flex items-center gap-2 text-sm italic text-muted" lang="ta">
           <span aria-hidden className="size-1.5 rounded-full bg-gold" />
-          இந்த வசனத்தின் மொழிபெயர்ப்பு நடைபெற்று வருகிறது, இன்ஷா அல்லாஹ்.
+          இந்த வசனத்தின் மொழிபெயர்ப்பு விரைவில் வெளியிடப்படும், இன்ஷா அல்லாஹ்.
         </p>
       ) : (
         <p className="verse mt-3" lang="ta">
