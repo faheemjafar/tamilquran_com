@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 
 type Props = { sura: number; aya: number; suraName: string; arabic: string; tamil: string | null };
+
+const verseUrl = (sura: number, aya: number) => `${window.location.origin}/sura/${sura}/${aya}`;
 
 function buildText({ sura, aya, suraName, arabic, tamil }: Props) {
   const lines = [arabic];
   if (tamil) lines.push("", tamil);
-  lines.push("", `திருக்குர்ஆன் ${sura}:${aya} (${suraName})`, `${SITE_URL}/sura/${sura}/${aya}`);
+  lines.push("", `திருக்குர்ஆன் ${sura}:${aya} (${suraName})`, verseUrl(sura, aya));
   return lines.join("\n");
 }
 
@@ -68,11 +70,10 @@ export function VerseActions(props: Props) {
     setDone(k);
     setTimeout(() => setDone(null), 1600);
   };
-  const url = `${SITE_URL}/sura/${props.sura}/${props.aya}`;
-
   const copy = async () => flash((await writeClipboard(buildText(props))) ? "copy" : "fail");
-  const copyLink = async () => flash((await writeClipboard(url)) ? "link" : "fail");
+  const copyLink = async () => flash((await writeClipboard(verseUrl(props.sura, props.aya))) ? "link" : "fail");
   const share = async () => {
+    const url = verseUrl(props.sura, props.aya);
     const data = { title: `${SITE_NAME} ${props.sura}:${props.aya}`, text: buildText(props), url };
     if (typeof navigator.share === "function") {
       try {
