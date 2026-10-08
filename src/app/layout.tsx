@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: SITE_NAME, type: "website", locale: "ta_IN" },
 };
 
-const THEME_INIT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");var f=localStorage.getItem("fontScale");if(f)document.documentElement.style.setProperty("--verse-size",f+"rem");var a=localStorage.getItem("arabicScale");if(a)document.documentElement.style.setProperty("--arabic-size",a+"rem");}catch(e){}})();`;
+const THEME_INIT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");var f=localStorage.getItem("fontScale");if(f)document.documentElement.style.setProperty("--verse-size",f+"rem");var a=localStorage.getItem("arabicScale");if(a)document.documentElement.style.setProperty("--arabic-size",a+"rem");}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
