@@ -63,7 +63,7 @@ export function SuraCard({ meta, progress }: { meta: SuraMeta; progress: SuraPro
     return (
       <div
         aria-disabled
-        className="rounded-xl border border-dashed border-line bg-bg p-4 opacity-70"
+        className="min-w-0 rounded-xl border border-dashed border-line bg-bg p-4 opacity-70"
         title="இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு இன்னும் தொடங்கப்படவில்லை"
       >
         {body}
@@ -73,7 +73,7 @@ export function SuraCard({ meta, progress }: { meta: SuraMeta; progress: SuraPro
   return (
     <Link
       href={`/sura/${meta.id}`}
-      className="block rounded-xl border border-line bg-elev p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="block min-w-0 rounded-xl border border-line bg-elev p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       {body}
     </Link>

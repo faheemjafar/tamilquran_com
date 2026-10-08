@@ -39,24 +39,26 @@ export default async function VersePage({ params }: { params: Promise<Params> })
   const { sura, aya, meta } = r;
   const tamil = await getVerseTranslation(sura, aya);
   const total = getAyaCount(sura);
-  const link = "rounded-lg border border-line bg-elev px-3 py-1.5 text-sm transition hover:bg-soft";
+  const link = "rounded-lg border border-line bg-elev px-3 py-2 text-sm transition hover:bg-soft sm:py-1.5";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <nav className="flex items-center justify-between text-sm text-muted">
-        <Link href={`/sura/${sura}#aya-${aya}`} className="hover:text-fg">
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
+      <nav className="flex items-center justify-between gap-3 text-sm text-muted">
+        <Link href={`/sura/${sura}#aya-${aya}`} className="min-w-0 truncate py-1 hover:text-fg">
           ← {meta.ta} முழுவதும்
         </Link>
-        <span>
+        <span className="shrink-0 tabular-nums">
           {sura}:{aya}
         </span>
       </nav>
 
       <div className="mt-6 rounded-2xl border border-line bg-elev shadow-sm">
-        <div className="border-b border-line px-5 py-3 text-center text-sm text-muted">
+        <div className="border-b border-line px-4 py-3 text-center text-sm text-muted sm:px-5">
           ஸூரா {sura}. {meta.ta} <span className="arabic !text-lg" lang="ar">{meta.ar}</span>, வசனம் {aya}
         </div>
-        <Verse sura={sura} aya={aya} suraName={meta.ta} arabic={getArabicAya(sura, aya)} tamil={tamil} linkNumber={false} />
+        <div className="px-2 sm:px-0">
+          <Verse sura={sura} aya={aya} suraName={meta.ta} arabic={getArabicAya(sura, aya)} tamil={tamil} linkNumber={false} />
+        </div>
       </div>
 
       <div className="mt-6 flex items-center justify-between">

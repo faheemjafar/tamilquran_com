@@ -4,7 +4,7 @@ function Ornament({ flip = false }: { flip?: boolean }) {
   return (
     <svg
       viewBox="0 0 120 16"
-      className={`h-3 w-16 shrink-0 text-gold sm:w-24 ${flip ? "-scale-x-100" : ""}`}
+      className={`hidden h-3 w-16 shrink-0 text-gold sm:block sm:w-24 ${flip ? "-scale-x-100" : ""}`}
       aria-hidden
       fill="none"
       stroke="currentColor"
@@ -27,7 +27,9 @@ export function BismillahArt({ size = "lg" }: { size?: "lg" | "md" }) {
         lang="ar"
         dir="rtl"
         aria-hidden
-        className={`bismillah text-accent ${size === "lg" ? "text-5xl sm:text-6xl" : "text-5xl"}`}
+        className={`bismillah shrink-0 text-accent ${
+          size === "lg" ? "text-[clamp(1.5rem,7vw,3.75rem)]" : "text-[clamp(1.5rem,7vw,3rem)]"
+        }`}
       >
         {"\uFDFD"}
       </span>

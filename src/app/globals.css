@@ -52,7 +52,10 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 7rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -60,6 +63,8 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .arabic {

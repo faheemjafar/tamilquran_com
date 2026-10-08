@@ -31,7 +31,7 @@ function IconButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`grid size-8 place-items-center rounded-md transition hover:bg-soft ${
+      className={`grid size-10 place-items-center rounded-md transition hover:bg-soft sm:size-8 ${
         active ? "text-accent" : "text-muted hover:text-fg"
       }`}
     >
@@ -90,7 +90,7 @@ export function VerseActions(props: Props) {
   return (
     <div className="relative flex items-center gap-0.5" role="group" aria-label="வசனச் செயல்கள்">
       {done === "fail" && (
-        <span role="status" className="absolute right-0 top-9 whitespace-nowrap rounded-md bg-fg px-2 py-1 text-xs text-bg">
+        <span role="status" className="absolute right-0 top-11 whitespace-nowrap rounded-md bg-fg px-2 py-1 text-xs text-bg">
           நகலெடுக்க முடியவில்லை
         </span>
       )}

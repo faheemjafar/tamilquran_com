@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 export default async function AboutPage() {
   const p = await getProgress();
   return (
-    <article className="prose-custom mx-auto max-w-2xl px-4 py-10">
-      <p className="text-xs uppercase tracking-[0.25em] text-muted">பற்றி</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight">இந்த மொழிபெயர்ப்பு பற்றி</h1>
+    <article className="prose-custom mx-auto max-w-2xl px-4 py-8 sm:py-10">
+      <p className="text-xs text-muted">எம்மைப்பற்றி</p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">இந்த மொழிபெயர்ப்பு பற்றி</h1>
 
       <section className="mt-8 space-y-4 leading-relaxed">
         <p>
@@ -35,7 +35,7 @@ export default async function AboutPage() {
         </p>
       </section>
 
-      <section className="mt-10 rounded-2xl border border-line bg-elev p-6">
+      <section className="mt-10 rounded-2xl border border-line bg-elev p-5 sm:p-6">
         <h2 className="text-lg font-semibold">மொழிபெயர்ப்பாளர்</h2>
         <p className="mt-2 text-2xl font-semibold">{TRANSLATOR.ta}</p>
         <p className="text-muted">{TRANSLATOR.en}</p>

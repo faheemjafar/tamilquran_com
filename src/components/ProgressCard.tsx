@@ -3,12 +3,12 @@ import { SURA_COUNT } from "@/lib/suras";
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-xl bg-bg/70 px-4 py-3">
-      <div className="text-2xl font-semibold tabular-nums text-fg">{value}</div>
-      <div className="text-xs text-muted">
-        {label}
-        {sub && <span className="ml-1 text-muted/70">{sub}</span>}
+    <div className="rounded-xl bg-bg/70 px-3 py-2.5 sm:px-4 sm:py-3">
+      <div className="text-xl font-semibold tabular-nums text-fg sm:text-2xl">
+        {value}
+        {sub && <span className="ml-1 text-sm font-normal text-muted/70">{sub}</span>}
       </div>
+      <div className="text-[11px] leading-snug text-muted sm:text-xs">{label}</div>
     </div>
   );
 }
@@ -23,7 +23,7 @@ export function ProgressCard({ progress }: { progress: Progress }) {
   return (
     <section
       aria-label="மொழிபெயர்ப்பின் முன்னேற்றம்"
-      className="rounded-2xl border border-line bg-elev p-5 shadow-sm"
+      className="rounded-2xl border border-line bg-elev p-4 shadow-sm sm:p-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-semibold">மொழிபெயர்ப்பின் முன்னேற்றம்</h2>
@@ -42,7 +42,7 @@ export function ProgressCard({ progress }: { progress: Progress }) {
         />
       </div>
       {updated && <p className="mt-2 text-xs text-muted">கடைசி புதுப்பிப்பு: {updated}</p>}
-      <div className="mt-4 grid grid-cols-3 gap-3">
+      <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
         <Stat
           label="வசனங்கள்"
           value={progress.doneAyat.toLocaleString("en-IN")}

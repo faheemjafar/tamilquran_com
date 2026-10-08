@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Amiri, Noto_Sans_Tamil, Noto_Serif_Tamil } from "next/font/google";
 import localFont from "next/font/local";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -36,6 +36,16 @@ export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: SITE_TAGLINE,
   openGraph: { siteName: SITE_NAME, type: "website", locale: "ta_IN" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf7f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#121715" },
+  ],
 };
 
 const THEME_INIT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");var f=localStorage.getItem("fontScale");if(f)document.documentElement.style.setProperty("--verse-size",f+"rem");var a=localStorage.getItem("arabicScale");if(a)document.documentElement.style.setProperty("--arabic-size",a+"rem");}catch(e){}})();`;

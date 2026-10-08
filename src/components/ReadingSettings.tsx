@@ -16,16 +16,16 @@ function Stepper({ label, cfg }: { label: string; cfg: Cfg }) {
     notify();
   };
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <span className="text-xs text-muted">{label}</span>
       <div className="flex items-center overflow-hidden rounded-md border border-line">
-        <button type="button" onClick={() => set(v - cfg.step)} aria-label={`${label} சிறிதாக்கு`} className="px-2.5 py-1 text-sm hover:bg-soft">
+        <button type="button" onClick={() => set(v - cfg.step)} aria-label={`${label} சிறிதாக்கு`} className="px-2 py-1.5 text-sm hover:bg-soft sm:px-2.5 sm:py-1">
           A-
         </button>
-        <span className="border-x border-line px-2 text-xs tabular-nums text-muted">
+        <span className="min-w-[2.75rem] border-x border-line px-1.5 text-center text-xs tabular-nums text-muted sm:min-w-[3.25rem] sm:px-2">
           {Math.round((v / cfg.def) * 100)}%
         </span>
-        <button type="button" onClick={() => set(v + cfg.step)} aria-label={`${label} பெரிதாக்கு`} className="px-2.5 py-1 text-sm hover:bg-soft">
+        <button type="button" onClick={() => set(v + cfg.step)} aria-label={`${label} பெரிதாக்கு`} className="px-2 py-1.5 text-sm hover:bg-soft sm:px-2.5 sm:py-1">
           A+
         </button>
       </div>
@@ -35,7 +35,7 @@ function Stepper({ label, cfg }: { label: string; cfg: Cfg }) {
 
 export function ReadingSettings() {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+    <div className="flex flex-nowrap items-center justify-between gap-x-3 sm:justify-center sm:gap-x-6">
       <Stepper label="அரபு" cfg={ARABIC} />
       <Stepper label="தமிழ்" cfg={VERSE} />
     </div>

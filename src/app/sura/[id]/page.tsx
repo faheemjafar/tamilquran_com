@@ -30,12 +30,15 @@ function NavLink({ id, dir, progress }: { id: number; dir: "prev" | "next"; prog
   const pending = progress.suras[id - 1].status === "pending";
   const arrow = <span aria-hidden>{dir === "prev" ? "←" : "→"}</span>;
   const label = (
-    <span className="truncate">
-      {meta.id}. {meta.ta}
-      {pending && <span className="ml-1.5 text-xs text-muted">· விரைவில்</span>}
+    <span className={`min-w-0 leading-snug sm:truncate ${dir === "next" ? "text-right sm:text-left" : ""}`}>
+      <span className="hidden sm:inline">{meta.id}. </span>
+      {meta.ta}
+      {pending && <span className="ml-1.5 hidden text-xs text-muted sm:inline">· விரைவில்</span>}
     </span>
   );
-  const cls = "flex min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm";
+  const cls = `flex min-w-0 flex-1 basis-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm sm:flex-none sm:max-w-[45%] ${
+    dir === "next" ? "justify-end" : ""
+  }`;
   if (pending)
     return (
       <span
@@ -60,11 +63,11 @@ function NavLink({ id, dir, progress }: { id: number; dir: "prev" | "next"; prog
 function SuraNav({ id, progress }: { id: number; progress: Progress }) {
   return (
     <nav aria-label="அத்தியாய வழிசெலுத்தல்" className="flex items-center justify-between gap-3">
-      {id > 1 ? <NavLink id={id - 1} dir="prev" progress={progress} /> : <span />}
-      <Link href="/#suras" className="text-sm text-muted hover:text-fg">
+      {id > 1 ? <NavLink id={id - 1} dir="prev" progress={progress} /> : <span className="flex-1 basis-0 sm:flex-none" />}
+      <Link href="/#suras" className="hidden shrink-0 px-1 py-2 text-sm text-muted hover:text-fg sm:block">
         அனைத்தும்
       </Link>
-      {id < SURA_COUNT ? <NavLink id={id + 1} dir="next" progress={progress} /> : <span />}
+      {id < SURA_COUNT ? <NavLink id={id + 1} dir="next" progress={progress} /> : <span className="flex-1 basis-0 sm:flex-none" />}
     </nav>
   );
 }
@@ -86,12 +89,12 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
   const firstPending = verses.find((v) => v.tamil === null)?.aya ?? null;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
+    <div className="mx-auto max-w-3xl px-4 py-4 sm:py-6">
       <SuraNav id={id} progress={progress} />
 
-      <header className="mt-6 rounded-2xl border border-line bg-elev p-6 text-center shadow-sm">
-        <p className="text-xs uppercase tracking-[0.25em] text-muted">ஸூரா {id}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{meta.ta}</h1>
+      <header className="mt-4 rounded-2xl border border-line bg-elev p-4 text-center shadow-sm sm:mt-6 sm:p-6">
+        <p className="text-xs text-muted">ஸூரா {id}</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{meta.ta}</h1>
         <p className="arabic mt-1 !text-4xl text-accent" lang="ar">
           {meta.ar}
         </p>
@@ -120,7 +123,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
         )}
       </header>
 
-      <div className="sticky top-[57px] z-20 -mx-4 mt-6 border-y border-line bg-bg/90 px-4 py-2 backdrop-blur">
+      <div className="sticky top-[57px] z-20 -mx-4 mt-4 border-y border-line bg-bg/90 px-4 py-1.5 backdrop-blur sm:mt-6 sm:py-2">
         <ReadingSettings />
       </div>
 

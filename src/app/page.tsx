@@ -15,7 +15,7 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4">
-      <section className="pattern -mx-4 border-b border-line px-4 py-8 text-center sm:py-10">
+      <section className="pattern -mx-4 border-b border-line px-4 py-6 text-center sm:py-10">
         <BismillahArt />
         <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
           திருக்குர்ஆன், தமிழில்
@@ -31,16 +31,16 @@ export default async function HomePage() {
           ({TRANSLATOR.en})
         </p>
         {continueFrom && (
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <div className="mt-4 flex flex-wrap justify-center gap-2 sm:gap-3">
             <Link
               href={`/sura/${continueFrom.id}`}
-              className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg shadow-sm transition hover:opacity-90"
+              className="rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-fg shadow-sm transition hover:opacity-90 sm:py-2"
             >
               {SURAS[continueFrom.id - 1].ta} வாசிக்க
             </Link>
             <a
               href="#suras"
-              className="rounded-full border border-line bg-elev px-4 py-2 text-sm font-medium transition hover:bg-soft"
+              className="rounded-full border border-line bg-elev px-4 py-2.5 text-sm font-medium transition hover:bg-soft sm:py-2"
             >
               அனைத்து அத்தியாயங்களும்
             </a>
@@ -48,11 +48,11 @@ export default async function HomePage() {
         )}
       </section>
 
-      <div className="mt-8">
+      <div className="mt-6 sm:mt-8">
         <ProgressCard progress={progress} />
       </div>
 
-      <section id="suras" className="mt-10">
+      <section id="suras" className="mt-8 scroll-mt-20 sm:mt-10">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <h2 className="text-xl font-semibold">அத்தியாயங்கள் (ஸூராக்கள்)</h2>
           <p className="text-xs text-muted">
@@ -60,7 +60,7 @@ export default async function HomePage() {
             ஒவ்வொன்றாக, இன்ஷா அல்லாஹ், சேர்க்கப்படும்.
           </p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SURAS.map((meta) => (
             <SuraCard key={meta.id} meta={meta} progress={progress.suras[meta.id - 1]} />
           ))}
