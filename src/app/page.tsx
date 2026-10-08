@@ -15,16 +15,16 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4">
-      <section className="pattern -mx-4 border-b border-line px-4 py-12 text-center sm:py-16">
+      <section className="pattern -mx-4 border-b border-line px-4 py-8 text-center sm:py-10">
         <BismillahArt />
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
           திருக்குர்ஆன், தமிழில்
         </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-balance text-muted">
+        <p className="mx-auto mt-2 max-w-2xl text-balance text-sm text-muted sm:text-base">
           {SITE_TAGLINE}. அரபு மூலத்திலிருந்து நேரடியாக, எளிய எழுத்துத் தமிழில்,
           வசனம் வசனமாக மொழிபெயர்க்கப்பட்டு வருகிறது.
         </p>
-        <p className="mt-3 text-muted">
+        <p className="mt-1.5 text-sm text-muted">
           மொழிபெயர்ப்பாளர்:{" "}
           <Link href="/about" className="font-medium text-fg underline-offset-4 hover:underline">
             {TRANSLATOR.ta}
@@ -32,16 +32,16 @@ export default async function HomePage() {
           ({TRANSLATOR.en})
         </p>
         {continueFrom && (
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
             <Link
               href={`/sura/${continueFrom.id}`}
-              className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg shadow-sm transition hover:opacity-90"
+              className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg shadow-sm transition hover:opacity-90"
             >
               {SURAS[continueFrom.id - 1].ta} வாசிக்க
             </Link>
             <a
               href="#suras"
-              className="rounded-full border border-line bg-elev px-5 py-2.5 text-sm font-medium transition hover:bg-soft"
+              className="rounded-full border border-line bg-elev px-4 py-2 text-sm font-medium transition hover:bg-soft"
             >
               அனைத்து அத்தியாயங்களும்
             </a>
