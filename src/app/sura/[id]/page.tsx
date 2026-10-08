@@ -107,7 +107,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
               <div className="h-full rounded-full bg-accent" style={{ width: `${(done / total) * 100}%` }} />
             </div>
             <p className="mt-1.5 text-xs text-muted">
-              {done} / {total} வசனங்கள் மொழிபெயர்க்கப்பட்டுள்ளன; மீதமுள்ளவை நடைபெற்று வருகின்றன, இன்ஷா அல்லாஹ்.
+              {done} / {total} வசனங்கள் மொழிபெயர்க்கப்பட்டுள்ளன; மீதமுள்ளவற்றின் மொழிபெயர்ப்புப் பணிகள் விரைவில் முடிவடையும், இன்ஷா அல்லாஹ்.
             </p>
           </div>
         )}

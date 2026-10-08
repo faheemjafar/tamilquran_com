@@ -42,17 +42,13 @@ export function ProgressCard({ progress }: { progress: Progress }) {
         />
       </div>
       {updated && <p className="mt-2 text-xs text-muted">கடைசி புதுப்பிப்பு: {updated}</p>}
-      <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
         <Stat
           label="வசனங்கள்"
           value={progress.doneAyat.toLocaleString("en-IN")}
           sub={`/ ${progress.totalAyat.toLocaleString("en-IN")}`}
         />
         <Stat label="நிறைவுற்ற அத்தியாயங்கள்" value={String(progress.completedSuras)} sub={`/ ${SURA_COUNT}`} />
-        <Stat
-          label="தொடங்கப்படாதவை"
-          value={String(SURA_COUNT - progress.completedSuras - progress.ongoingSuras)}
-        />
       </div>
     </section>
   );

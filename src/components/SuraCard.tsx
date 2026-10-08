@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { SuraProgress } from "@/lib/db";
-import { PLACE_TA, type SuraMeta } from "@/lib/suras";
+import type { SuraMeta } from "@/lib/suras";
 
 const STATUS_LABEL = {
   completed: "நிறைவுற்றது",
@@ -29,7 +29,7 @@ export function SuraCard({ meta, progress }: { meta: SuraMeta; progress: SuraPro
             </span>
           </div>
           <p className="mt-0.5 truncate text-xs text-muted">
-            {meta.meaning} · {meta.en} · {PLACE_TA[meta.place]} · {progress.total} வசனங்கள்
+            {meta.meaning} · {progress.total} வசனங்கள்
           </p>
         </div>
       </div>
