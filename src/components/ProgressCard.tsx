@@ -27,9 +27,7 @@ export function ProgressCard({ progress }: { progress: Progress }) {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-semibold">மொழிபெயர்ப்பின் முன்னேற்றம்</h2>
-        <span className="text-sm text-muted">
-          {pct.toFixed(1)}% நிறைவு{updated && <>, கடைசி புதுப்பிப்பு {updated}</>}
-        </span>
+        <span className="text-sm text-muted">{pct.toFixed(1)}% நிறைவு</span>
       </div>
       <div
         role="progressbar"
@@ -43,6 +41,7 @@ export function ProgressCard({ progress }: { progress: Progress }) {
           style={{ width: `${Math.max(pct, 0.5)}%` }}
         />
       </div>
+      {updated && <p className="mt-2 text-xs text-muted">கடைசி புதுப்பிப்பு: {updated}</p>}
       <div className="mt-4 grid grid-cols-3 gap-3">
         <Stat
           label="வசனங்கள்"
