@@ -1,26 +1,97 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #faf7f0;
+  --bg-elev: #ffffff;
+  --bg-soft: #f1ece0;
+  --fg: #1f2a24;
+  --fg-muted: #5f6b64;
+  --line: #e4ddcc;
+  --accent: #0f6b4f;
+  --accent-soft: #e3f1ea;
+  --accent-fg: #ffffff;
+  --gold: #b8892b;
+  --gold-soft: #f7edd6;
+  --verse-size: 1.125rem;
+  --arabic-size: 1.9rem;
+}
+
+.dark {
+  --bg: #121715;
+  --bg-elev: #1a211e;
+  --bg-soft: #202925;
+  --fg: #e9e6dc;
+  --fg-muted: #a1aba5;
+  --line: #2c3631;
+  --accent: #4fc39a;
+  --accent-soft: #15302a;
+  --accent-fg: #0b1a14;
+  --gold: #d8ad57;
+  --gold-soft: #2b2415;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-elev: var(--bg-elev);
+  --color-soft: var(--bg-soft);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --font-sans: var(--font-tamil-sans), system-ui, sans-serif;
+  --font-serif: var(--font-tamil-serif), Georgia, serif;
+  --font-arabic: var(--font-alqalam), "Scheherazade New", "Traditional Arabic", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+.arabic {
+  font-family: var(--font-arabic);
+  font-size: var(--arabic-size);
+  line-height: 2.1;
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: isolate;
+}
+
+.verse {
+  font-family: var(--font-serif);
+  font-size: var(--verse-size);
+  line-height: 1.95;
+}
+
+.pattern {
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--gold) 22%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+:target {
+  animation: flash 2.2s ease-out;
+}
+
+@keyframes flash {
+  0% { background-color: var(--gold-soft); }
+  100% { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :target { animation: none; }
 }

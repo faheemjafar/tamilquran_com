@@ -1,0 +1,17 @@
+import Link from "next/link";
+
+export default function NotFound() {
+  return (
+    <div className="mx-auto max-w-md px-4 py-24 text-center">
+      <p className="text-6xl font-semibold text-muted">404</p>
+      <h1 className="mt-4 text-xl font-semibold">இந்தப் பக்கம் கிடைக்கவில்லை</h1>
+      <p className="mt-2 text-muted">நீங்கள் தேடும் அத்தியாயமோ வசனமோ இங்கு இல்லை.</p>
+      <Link
+        href="/"
+        className="mt-6 inline-block rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg"
+      >
+        முகப்புக்குத் திரும்ப
+      </Link>
+    </div>
+  );
+}
