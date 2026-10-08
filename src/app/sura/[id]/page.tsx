@@ -121,7 +121,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
             {firstPending === v.aya && firstPending <= total && (
               <div className="my-4 rounded-xl border border-dashed border-gold/50 bg-gold-soft/60 px-4 py-3 text-sm">
                 <p className="font-medium">
-                  வசனம் {firstPending} முதல் {total} வரை மொழிபெயர்ப்பு நடைபெற்று வருகிறது.
+                  வசனம் {firstPending - 1} வரை மட்டுமே மொழிபெயர்ப்பு நிறைவுற்றுள்ளது.
                 </p>
                 <p className="mt-0.5 text-muted">
                   அரபு மூலம் மட்டும் கீழே உள்ளது; தமிழ் மொழிபெயர்ப்பு ஒவ்வொரு வசனமாகச்
