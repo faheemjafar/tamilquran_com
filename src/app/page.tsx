@@ -20,7 +20,7 @@ export default async function HomePage() {
         <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
           திருக்குர்ஆன், தமிழில்
         </h1>
-        <p className="mx-auto mt-2 max-w-2xl text-balance text-sm text-muted sm:text-base">
+        <p className="mx-auto mt-2 max-w-3xl text-pretty text-sm text-muted sm:text-base">
           {SITE_TAGLINE}. அரபு மூலத்திலிருந்து நேரடியாக, எளிய எழுத்துத் தமிழில்,
           வசனம் வசனமாக மொழிபெயர்க்கப்பட்டு வருகிறது.
         </p>
