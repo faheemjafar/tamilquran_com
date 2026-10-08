@@ -5,19 +5,19 @@ import { ReadingSettings } from "@/components/ReadingSettings";
 import { Verse } from "@/components/Verse";
 import { BismillahArt } from "@/components/BismillahArt";
 import { getArabicAya, getAyaCount, hasBismillahHeading } from "@/lib/arabic";
-import { getProgress, getSuraTranslation, type Progress } from "@/lib/db";
-import { getSuraMeta, PLACE_TA, SURA_COUNT, SURAS } from "@/lib/suras";
+import { getProgress, getSuraMeta, getSuras, getSuraTranslation, type Progress } from "@/lib/db";
+import { PLACE_TA, SURA_COUNT, SURA_IDS, type SuraMeta } from "@/lib/suras";
 
 export const revalidate = 60;
 
 type Params = { id: string };
 
 export function generateStaticParams() {
-  return SURAS.map((s) => ({ id: String(s.id) }));
+  return SURA_IDS.map((id) => ({ id: String(id) }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const meta = getSuraMeta(Number((await params).id));
+  const meta = await getSuraMeta(Number((await params).id));
   if (!meta) return {};
   return {
     title: `${meta.ta} (${meta.en})`,
@@ -25,8 +25,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-function NavLink({ id, dir, progress }: { id: number; dir: "prev" | "next"; progress: Progress }) {
-  const meta = SURAS[id - 1];
+type NavProps = { id: number; progress: Progress; suras: SuraMeta[] };
+
+function NavLink({ id, dir, progress, suras }: NavProps & { dir: "prev" | "next" }) {
+  const meta = suras[id - 1];
   const pending = progress.suras[id - 1].status === "pending";
   const arrow = <span aria-hidden>{dir === "prev" ? "←" : "→"}</span>;
   const label = (
@@ -60,24 +62,25 @@ function NavLink({ id, dir, progress }: { id: number; dir: "prev" | "next"; prog
   );
 }
 
-function SuraNav({ id, progress }: { id: number; progress: Progress }) {
+function SuraNav({ id, progress, suras }: NavProps) {
+  const gap = <span className="flex-1 basis-0 sm:flex-none" />;
   return (
     <nav aria-label="அத்தியாய வழிசெலுத்தல்" className="flex items-center justify-between gap-3">
-      {id > 1 ? <NavLink id={id - 1} dir="prev" progress={progress} /> : <span className="flex-1 basis-0 sm:flex-none" />}
+      {id > 1 ? <NavLink id={id - 1} dir="prev" progress={progress} suras={suras} /> : gap}
       <Link href="/#suras" className="hidden shrink-0 px-1 py-2 text-sm text-muted hover:text-fg sm:block">
         அனைத்தும்
       </Link>
-      {id < SURA_COUNT ? <NavLink id={id + 1} dir="next" progress={progress} /> : <span className="flex-1 basis-0 sm:flex-none" />}
+      {id < SURA_COUNT ? <NavLink id={id + 1} dir="next" progress={progress} suras={suras} /> : gap}
     </nav>
   );
 }
 
 export default async function SuraPage({ params }: { params: Promise<Params> }) {
   const id = Number((await params).id);
-  const meta = getSuraMeta(id);
+  const meta = await getSuraMeta(id);
   if (!meta) notFound();
 
-  const [translation, progress] = await Promise.all([getSuraTranslation(id), getProgress()]);
+  const [translation, progress, suras] = await Promise.all([getSuraTranslation(id), getProgress(), getSuras()]);
   const total = getAyaCount(id);
   const sp = progress.suras[id - 1];
   const done = sp.done;
@@ -90,16 +93,17 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-4 sm:py-6">
-      <SuraNav id={id} progress={progress} />
+      <SuraNav id={id} progress={progress} suras={suras} />
 
       <header className="mt-4 rounded-2xl border border-line bg-elev p-4 text-center shadow-sm sm:mt-6 sm:p-6">
         <p className="text-xs text-muted">ஸூரா {id}</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{meta.ta}</h1>
-        <p className="arabic mt-1 !text-4xl text-accent" lang="ar">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{meta.ta}</h1>
+        <p className="arabic mt-1 !text-center !text-3xl text-accent sm:!text-4xl" lang="ar">
           {meta.ar}
         </p>
-        <p className="mt-2 text-sm text-muted">
-          {meta.meaning} · {meta.en} · {PLACE_TA[meta.place]}வில் அருளப்பட்டது · {total} வசனங்கள்
+        <p className="mt-2 text-lg text-fg sm:text-xl">{meta.meaning}</p>
+        <p className="mt-1 text-sm text-muted">
+          {meta.en} · {PLACE_TA[meta.place]}வில் அருளப்பட்டது · {total} வசனங்கள்
         </p>
         {sp.status === "ongoing" && (
           <div className="mx-auto mt-4 max-w-sm">
@@ -158,7 +162,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
         ۞
       </p>
       <div className="mt-6">
-        <SuraNav id={id} progress={progress} />
+        <SuraNav id={id} progress={progress} suras={suras} />
       </div>
     </div>
   );

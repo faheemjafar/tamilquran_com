@@ -3,9 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Verse } from "@/components/Verse";
 import { getArabicAya, getAyaCount } from "@/lib/arabic";
-import { getVerseTranslation } from "@/lib/db";
+import { getSuraMeta, getVerseTranslation } from "@/lib/db";
 import { SITE_NAME } from "@/lib/site";
-import { getSuraMeta } from "@/lib/suras";
 
 export const revalidate = 60;
 
@@ -14,7 +13,7 @@ type Params = { id: string; aya: string };
 async function resolve(params: Promise<Params>) {
   const p = await params;
   const sura = Number(p.id), aya = Number(p.aya);
-  const meta = getSuraMeta(sura);
+  const meta = await getSuraMeta(sura);
   if (!meta || !Number.isInteger(aya) || aya < 1 || aya > getAyaCount(sura)) return null;
   return { sura, aya, meta };
 }

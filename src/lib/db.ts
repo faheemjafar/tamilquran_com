@@ -1,7 +1,7 @@
 import mysql from "mysql2/promise";
 import { unstable_cache } from "next/cache";
 import { getAyaCount, TOTAL_AYAT } from "./arabic";
-import { SURA_COUNT } from "./suras";
+import { isSuraId, SURA_COUNT, type SuraMeta } from "./suras";
 
 const REVALIDATE = 60;
 
@@ -37,6 +37,29 @@ export type Progress = {
   suras: SuraProgress[];
   updatedAt: string | null;
 };
+
+export const getSuras = unstable_cache(
+  async (): Promise<SuraMeta[]> => {
+    const [rows] = await pool().query<mysql.RowDataPacket[]>(
+      "SELECT id, arabic, english, tamil, meaning, place FROM sura_names ORDER BY id",
+    );
+    return rows.map((r) => ({
+      id: Number(r.id),
+      ar: String(r.arabic),
+      en: String(r.english),
+      ta: String(r.tamil),
+      meaning: String(r.meaning),
+      place: r.place as SuraMeta["place"],
+    }));
+  },
+  ["sura-names"],
+  { revalidate: 3600, tags: ["suras"] },
+);
+
+export async function getSuraMeta(id: number): Promise<SuraMeta | undefined> {
+  if (!isSuraId(id)) return undefined;
+  return (await getSuras()).find((s) => s.id === id);
+}
 
 export const getProgress = unstable_cache(
   async (): Promise<Progress> => {

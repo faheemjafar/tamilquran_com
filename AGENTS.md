@@ -28,15 +28,18 @@ sibling repo `faheems-quran-tamil-translation`, which upserts
 - MySQL table `faheem_translation(sura, aya, text, created_at, updated_at)`,
   PK `(sura, aya)`. Only translated verses exist as rows; a missing row means
   "not yet translated".
-- `src/lib/db.ts`: pooled `mysql2` connection and the three cached queries
+- MySQL table `sura_names(id, arabic, english, tamil, meaning, place)`, 114
+  rows, maintained in the translation repo. Read via `getSuras()` /
+  `getSuraMeta(id)` in `src/lib/db.ts` (cached 1 h, tag `suras`).
+- `src/lib/db.ts`: pooled `mysql2` connection and the cached queries
   (`getProgress`, `getSuraTranslation`, `getVerseTranslation`) via
   `unstable_cache` with a 60 s revalidate and tag `translation`. Pages also set
   `export const revalidate = 60`.
 - `src/data/arabic_uthmani.json` (Tanzil, read-only) via `src/lib/arabic.ts`.
   Tanzil prefixes the Bismillah to verse 1 of every sura except 1 and 9;
   `getArabicAya` strips it and the page shows it as a heading instead.
-- `src/lib/suras.ts`: the 114 sura names (Arabic, English, Tamil), Tamil
-  meaning and place of revelation. Verse counts come from the Arabic data.
+- `src/lib/suras.ts`: only the `SuraMeta` type, `SURA_COUNT` (114), `SURA_IDS`,
+  `isSuraId` and `PLACE_TA`. Verse counts come from the Arabic data.
 
 ## Sura status
 

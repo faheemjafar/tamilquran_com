@@ -2,14 +2,13 @@ import Link from "next/link";
 import { ProgressCard } from "@/components/ProgressCard";
 import { SuraCard } from "@/components/SuraCard";
 import { BismillahArt } from "@/components/BismillahArt";
-import { getProgress } from "@/lib/db";
+import { getProgress, getSuras } from "@/lib/db";
 import { TRANSLATOR } from "@/lib/site";
-import { SURAS } from "@/lib/suras";
 
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const progress = await getProgress();
+  const [progress, SURAS] = await Promise.all([getProgress(), getSuras()]);
   const available = progress.suras.filter((s) => s.status !== "pending");
   const continueFrom = progress.suras.find((s) => s.status === "ongoing") ?? available.at(-1);
 
