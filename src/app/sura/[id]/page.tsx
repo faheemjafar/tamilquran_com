@@ -6,15 +6,11 @@ import { Verse } from "@/components/Verse";
 import { BismillahArt } from "@/components/BismillahArt";
 import { getArabicAya, getAyaCount, hasBismillahHeading } from "@/lib/arabic";
 import { getProgress, getSuraMeta, getSuras, getSuraTranslation, type Progress } from "@/lib/db";
-import { PLACE_TA, SURA_COUNT, SURA_IDS, type SuraMeta } from "@/lib/suras";
+import { PLACE_TA, SURA_COUNT, type SuraMeta } from "@/lib/suras";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 type Params = { id: string };
-
-export function generateStaticParams() {
-  return SURA_IDS.map((id) => ({ id: String(id) }));
-}
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const meta = await getSuraMeta(Number((await params).id));

@@ -4,7 +4,7 @@ import { getProgress } from "@/lib/db";
 import { SITE_NAME, TRANSLATION_NAME, TRANSLATOR } from "@/lib/site";
 import { SURA_COUNT } from "@/lib/suras";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "இந்த மொழிபெயர்ப்பு பற்றி",

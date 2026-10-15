@@ -5,7 +5,7 @@ import { BismillahArt } from "@/components/BismillahArt";
 import { getProgress, getSuras } from "@/lib/db";
 import { TRANSLATOR } from "@/lib/site";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [progress, SURAS] = await Promise.all([getProgress(), getSuras()]);

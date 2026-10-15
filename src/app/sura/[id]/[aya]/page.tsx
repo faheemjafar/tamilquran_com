@@ -6,7 +6,7 @@ import { getArabicAya, getAyaCount } from "@/lib/arabic";
 import { getSuraMeta, getVerseTranslation } from "@/lib/db";
 import { SITE_NAME } from "@/lib/site";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 type Params = { id: string; aya: string };
 
