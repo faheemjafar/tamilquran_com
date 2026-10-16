@@ -41,7 +41,7 @@ export default async function VersePage({ params }: { params: Promise<Params> })
   const link = "rounded-lg border border-line bg-elev px-3 py-2 text-sm transition hover:bg-soft sm:py-1.5";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
       <nav className="flex items-center justify-between gap-3 text-sm text-muted">
         <Link href={`/sura/${sura}#aya-${aya}`} className="min-w-0 truncate py-1 hover:text-fg">
           ← {meta.ta} முழுவதும்

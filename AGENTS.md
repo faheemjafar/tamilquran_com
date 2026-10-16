@@ -35,9 +35,12 @@ sibling repo `faheems-quran-tamil-translation`, which upserts
   (`getProgress`, `getSuraTranslation`, `getVerseTranslation`). These are
   uncached and all pages set `export const dynamic = "force-dynamic"`, so a DB
   change is visible on the next request without a rebuild.
-- `src/data/arabic_uthmani.json` (Tanzil, read-only) via `src/lib/arabic.ts`.
-  Tanzil prefixes the Bismillah to verse 1 of every sura except 1 and 9;
-  `getArabicAya` strips it and the page shows it as a heading instead.
+- `src/data/arabic_hafs.json` (read-only) via `src/lib/arabic.ts`: the KFGQPC
+  Uthmanic Hafs text, v18, converted from the Complex's `hafsData_v18.json`
+  to `{ sura: { <n>: { aya: { <n>: text } } } }` with the trailing ayah number
+  stripped (6236 verses, 114 suras, Kufan numbering). The Bismillah is not
+  part of verse 1 in this text; the page shows it as a heading via
+  `hasBismillahHeading`. Must be paired with the matching font (see Style).
 - `src/lib/suras.ts`: only the `SuraMeta` type, `SURA_COUNT` (114), `SURA_IDS`,
   `isSuraId` and `PLACE_TA`. Verse counts come from the Arabic data.
 
@@ -61,4 +64,13 @@ natural (இன்ஷா அல்லாஹ், அல்ஹம்துலி�
 live in `src/app/globals.css` (light and `.dark`); Tailwind 4 with the
 `@theme inline` colours `bg`, `elev`, `soft`, `fg`, `muted`, `line`, `accent`,
 `accent-soft`, `accent-fg`, `gold`, `gold-soft`. Fonts: Noto Sans Tamil (UI),
-Noto Serif Tamil (verse text), Al Qalam (Arabic, `src/fonts/AlQalam.ttf`).
+Mukta Malar (verse text, `.verse` / `--font-verse`), KFGQPC Uthmanic Hafs
+v18 (Arabic, `src/fonts/UthmanicHafs18.ttf`, free to use/distribute, no
+modification). The font and `arabic_hafs.json` are a matched pair from the
+same KFGQPC release: the Complex's encoding differs from Tanzil's (sukun is
+U+06E1, silent-letter mark is U+0652, no tatweel under dagger alif), so do not
+mix this font with Tanzil text or vice versa. Al Qalam
+(`src/fonts/AlQalam.ttf`) is only used by the `icon.tsx` / `apple-icon.tsx`
+generators. Each Arabic verse is followed by its Arabic-Indic number from
+`ayaMarker()` in `src/lib/arabic.ts`, which the font draws inside the ayah
+ornament; it is display-only and not part of copied text.

@@ -4,8 +4,8 @@ import { notify, useStoredNumber } from "@/lib/clientStore";
 
 type Cfg = { key: string; prop: string; min: number; max: number; step: number; def: number };
 
-const VERSE: Cfg = { key: "fontScale", prop: "--verse-size", min: 0.9, max: 1.6, step: 0.1, def: 1.125 };
-const ARABIC: Cfg = { key: "arabicScale", prop: "--arabic-size", min: 1.4, max: 3, step: 0.2, def: 1.9 };
+const VERSE: Cfg = { key: "verseScale", prop: "--verse-size", min: 1, max: 2, step: 0.125, def: 1.25 };
+const ARABIC: Cfg = { key: "arabicScale2", prop: "--arabic-size", min: 1.5, max: 3.1, step: 0.2, def: 2.1 };
 
 function Stepper({ label, cfg }: { label: string; cfg: Cfg }) {
   const v = useStoredNumber(cfg.key, cfg.def);

@@ -14,8 +14,10 @@
   --accent-fg: #ffffff;
   --gold: #b8892b;
   --gold-soft: #f7edd6;
-  --verse-size: 1.125rem;
-  --arabic-size: 1.9rem;
+  --arabic-fg: #0e3a2c;
+  --verse-fg: #3a4540;
+  --verse-size: 1.25rem;
+  --arabic-size: 2.1rem;
 }
 
 .dark {
@@ -30,6 +32,8 @@
   --accent-fg: #0b1a14;
   --gold: #d8ad57;
   --gold-soft: #2b2415;
+  --arabic-fg: #e4efe8;
+  --verse-fg: #c9ccc3;
 }
 
 @theme inline {
@@ -44,10 +48,12 @@
   --color-accent-fg: var(--accent-fg);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
+  --color-arabic-fg: var(--arabic-fg);
+  --color-verse-fg: var(--verse-fg);
   --font-sans: var(--font-tamil-sans), system-ui, sans-serif;
-  --font-serif: var(--font-tamil-serif), Georgia, serif;
+  --font-verse: var(--font-tamil-verse), var(--font-tamil-sans), system-ui, sans-serif;
   --font-bismillah: var(--font-amiri), "Amiri", "Scheherazade New", serif;
-  --font-arabic: var(--font-alqalam), "Scheherazade New", "Traditional Arabic", serif;
+  --font-arabic: var(--font-uthmani), "KFGQPC Uthmanic Script HAFS", "Scheherazade New", "Traditional Arabic", serif;
 }
 
 html {
@@ -70,7 +76,7 @@ body {
 .arabic {
   font-family: var(--font-arabic);
   font-size: var(--arabic-size);
-  line-height: 2.1;
+  line-height: 1.9;
   direction: rtl;
   text-align: right;
   unicode-bidi: isolate;
@@ -84,9 +90,12 @@ body {
 }
 
 .verse {
-  font-family: var(--font-serif);
+  font-family: var(--font-verse);
   font-size: var(--verse-size);
-  line-height: 1.95;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  text-rendering: optimizeLegibility;
 }
 
 .pattern {

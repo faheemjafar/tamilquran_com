@@ -1,9 +1,9 @@
-import raw from "@/data/arabic_uthmani.json";
+import raw from "@/data/arabic_hafs.json";
 
 type Raw = { sura: Record<string, { aya: Record<string, string> }> };
 const ARABIC = raw as Raw;
 
-// Taken from 1:1 so the diacritics match the prefix used in the other suras exactly.
+// 1:1 in the KFGQPC encoding, used for the Bismillah heading on the other suras.
 export const BISMILLAH = ARABIC.sura["1"].aya["1"];
 
 export function getAyaCount(sura: number): number {
@@ -15,13 +15,13 @@ export const TOTAL_AYAT = Object.values(ARABIC.sura).reduce(
   0,
 );
 
-// Tanzil prefixes the Bismillah to verse 1 of every sura except 1 and 9;
-// it is shown as a separate heading, so strip it from the verse text.
 export function getArabicAya(sura: number, aya: number): string {
-  const text = ARABIC.sura[String(sura)]?.aya[String(aya)] ?? "";
-  if (aya === 1 && sura !== 1 && sura !== 9 && text.startsWith(BISMILLAH))
-    return text.slice(BISMILLAH.length).trim();
-  return text;
+  return ARABIC.sura[String(sura)]?.aya[String(aya)] ?? "";
+}
+
+// Verse number in Arabic-Indic digits; the HAFS font draws these inside the ayah ornament.
+export function ayaMarker(aya: number): string {
+  return String(aya).replace(/\d/g, (d) => String.fromCharCode(0x0660 + Number(d)));
 }
 
 export function hasBismillahHeading(sura: number): boolean {

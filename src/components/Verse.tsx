@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ayaMarker } from "@/lib/arabic";
 import { VerseActions } from "./VerseActions";
 
 type Props = {
@@ -14,11 +15,9 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
   const pending = tamil === null;
   const badge = (
     <span
-      className={`grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums ${
-        pending ? "bg-soft text-muted" : "bg-accent-soft text-accent"
-      }`}
+      className={`shrink-0 text-sm font-medium tabular-nums ${pending ? "text-muted" : "text-accent"}`}
     >
-      {aya}
+      {sura}:{aya}
     </span>
   );
   return (
@@ -32,7 +31,7 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
           {suraName} வசனம் {aya}
         </span>
         {linkNumber ? (
-          <Link href={`/sura/${sura}/${aya}`} title={`வசனம் ${sura}:${aya}`} className="rounded-full">
+          <Link href={`/sura/${sura}/${aya}`} title={`வசனம் ${sura}:${aya}`} className="rounded hover:underline">
             {badge}
           </Link>
         ) : (
@@ -40,16 +39,16 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
         )}
         <VerseActions sura={sura} aya={aya} suraName={suraName} arabic={arabic} tamil={tamil} />
       </div>
-      <p className="arabic mt-3" lang="ar" dir="rtl">
-        {arabic}
+      <p className="arabic mt-2 text-arabic-fg" lang="ar" dir="rtl">
+        {arabic}&nbsp;<span className="text-accent" aria-hidden>{ayaMarker(aya)}</span>
       </p>
       {pending ? (
-        <p className="mt-3 flex items-center gap-2 text-sm italic text-muted" lang="ta">
+        <p className="mt-4 flex items-center gap-2 text-sm italic text-muted" lang="ta">
           <span aria-hidden className="size-1.5 rounded-full bg-gold" />
           இந்த வசனத்தின் மொழிபெயர்ப்பு விரைவில் வெளியிடப்படும், இன்ஷா அல்லாஹ்.
         </p>
       ) : (
-        <p className="verse mt-3" lang="ta">
+        <p className="verse mt-4 text-verse-fg" lang="ta">
           {tamil}
         </p>
       )}

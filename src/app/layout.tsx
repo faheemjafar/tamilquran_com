@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, Noto_Sans_Tamil, Noto_Serif_Tamil } from "next/font/google";
+import { Amiri, Mukta_Malar, Noto_Sans_Tamil } from "next/font/google";
 import localFont from "next/font/local";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -12,9 +12,10 @@ const tamilSans = Noto_Sans_Tamil({
   display: "swap",
 });
 
-const tamilSerif = Noto_Serif_Tamil({
-  variable: "--font-tamil-serif",
+const tamilVerse = Mukta_Malar({
+  variable: "--font-tamil-verse",
   subsets: ["tamil", "latin"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -26,8 +27,8 @@ const amiri = Amiri({
 });
 
 const arabic = localFont({
-  src: "../fonts/AlQalam.ttf",
-  variable: "--font-alqalam",
+  src: "../fonts/UthmanicHafs18.ttf",
+  variable: "--font-uthmani",
   display: "swap",
 });
 
@@ -48,7 +49,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const THEME_INIT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");var f=localStorage.getItem("fontScale");if(f)document.documentElement.style.setProperty("--verse-size",f+"rem");var a=localStorage.getItem("arabicScale");if(a)document.documentElement.style.setProperty("--arabic-size",a+"rem");}catch(e){}})();`;
+const THEME_INIT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");var f=localStorage.getItem("verseScale");if(f)document.documentElement.style.setProperty("--verse-size",f+"rem");var a=localStorage.getItem("arabicScale2");if(a)document.documentElement.style.setProperty("--arabic-size",a+"rem");}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -56,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ta"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${tamilSans.variable} ${tamilSerif.variable} ${arabic.variable} ${amiri.variable} h-full antialiased`}
+      className={`${tamilSans.variable} ${tamilVerse.variable} ${arabic.variable} ${amiri.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />

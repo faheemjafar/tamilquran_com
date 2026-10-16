@@ -1,7 +1,7 @@
 # tamilquran.com
 
 Reading site for the Faheem Tamil translation of the Quran by Faheem Jafar
-(பஹீம் ஜாபர்). Arabic (Uthmani, Tanzil) alongside the Tamil, with per-verse
+(பஹீம் ஜாபர்). Arabic (KFGQPC Uthmanic Hafs text and font) alongside the Tamil, with per-verse
 share links, adjustable font sizes, light/dark theme and live translation
 progress.
 

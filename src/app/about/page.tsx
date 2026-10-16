@@ -60,11 +60,11 @@ export default async function AboutPage() {
       <section className="mt-10 space-y-3 text-sm leading-relaxed text-muted">
         <h2 className="text-base font-semibold text-fg">மூலங்களும் நன்றியும்</h2>
         <p>
-          அரபு மூலம் (உஸ்மானி எழுத்துரு):{" "}
-          <a href="https://tanzil.net" target="_blank" rel="noreferrer" className="underline-offset-4 hover:underline">
-            Tanzil Project
+          அரபு மூலமும் எழுத்துருவும் (உஸ்மானி எழுத்து, ஹஃப்ஸ் ரிவாயத்):{" "}
+          <a href="https://qurancomplex.gov.sa/en/techquran/dev/" target="_blank" rel="noreferrer" className="underline-offset-4 hover:underline">
+            King Fahd Glorious Quran Printing Complex
           </a>
-          . அரபு எழுத்துரு: Al Qalam. தமிழ் எழுத்துருக்கள்: Noto Sans Tamil, Noto Serif Tamil.
+          , மதீனா முனவ்வரா. தமிழ் எழுத்துருக்கள்: Noto Sans Tamil, Mukta Malar.
         </p>
         <p>
           பிழைகளோ சிறந்த சொல் தேர்வுகளோ கண்ணில் பட்டால், வாசகர்கள் அவற்றைச் சுட்டிக்காட்டுவது

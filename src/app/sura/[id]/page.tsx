@@ -88,7 +88,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
   const firstPending = verses.find((v) => v.tamil === null)?.aya ?? null;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-4 sm:py-6">
+    <div className="mx-auto max-w-5xl px-4 py-4 sm:py-6">
       <SuraNav id={id} progress={progress} suras={suras} />
 
       <header className="mt-4 rounded-2xl border border-line bg-elev p-4 text-center shadow-sm sm:mt-6 sm:p-6">
