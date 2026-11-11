@@ -1,11 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ProgressCard } from "@/components/ProgressCard";
 import { SuraCard } from "@/components/SuraCard";
 import { BismillahArt } from "@/components/BismillahArt";
+import { ContinueReading } from "@/components/ContinueReading";
+import { SearchBox } from "@/components/SearchBox";
 import { getProgress, getSuras } from "@/lib/db";
 import { TRANSLATOR } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const [progress, SURAS] = await Promise.all([getProgress(), getSuras()]);
@@ -31,6 +36,7 @@ export default async function HomePage() {
         </p>
         {continueFrom && (
           <div className="mt-4 flex flex-wrap justify-center gap-2 sm:gap-3">
+            <ContinueReading />
             <Link
               href={`/sura/${continueFrom.id}`}
               className="rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-fg shadow-sm transition hover:opacity-90 sm:py-2"
@@ -58,6 +64,9 @@ export default async function HomePage() {
             மொழிபெயர்ப்பு தொடங்கப்படாத அத்தியாயங்கள் மங்கலாகக் காட்டப்படுகின்றன; அவை
             ஒவ்வொன்றாக, இன்ஷா அல்லாஹ், சேர்க்கப்படும்.
           </p>
+        </div>
+        <div className="mb-4">
+          <SearchBox />
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SURAS.map((meta) => (

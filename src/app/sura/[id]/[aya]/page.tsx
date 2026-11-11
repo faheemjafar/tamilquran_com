@@ -27,7 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return {
     title,
     description,
-    openGraph: { title: `${title} | ${SITE_NAME}`, description, type: "article" },
+    alternates: { canonical: `/sura/${r.sura}/${r.aya}` },
+    robots: tamil === null ? { index: false, follow: true } : undefined,
+    openGraph: { title: `${title} | ${SITE_NAME}`, description, type: "article", siteName: SITE_NAME, locale: "ta_IN" },
     twitter: { card: "summary", title, description },
   };
 }

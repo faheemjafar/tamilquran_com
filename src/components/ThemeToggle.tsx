@@ -1,9 +1,18 @@
 "use client";
 
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { notify, useIsDark } from "@/lib/clientStore";
 
 export function ThemeToggle() {
   const dark = useIsDark();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", dark ? "#121715" : "#faf7f0");
+  }, [dark, pathname]);
 
   const toggle = () => {
     const next = !dark;

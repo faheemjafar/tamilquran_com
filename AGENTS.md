@@ -32,8 +32,9 @@ sibling repo `faheems-quran-tamil-translation`, which upserts
   rows, maintained in the translation repo. Read via `getSuras()` /
   `getSuraMeta(id)` in `src/lib/db.ts` (cached 1 h, tag `suras`).
 - `src/lib/db.ts`: pooled `mysql2` connection and the translation queries
-  (`getProgress`, `getSuraTranslation`, `getVerseTranslation`). These are
-  uncached and all pages set `export const dynamic = "force-dynamic"`, so a DB
+  (`getProgress`, `getSuraTranslation`, `getVerseTranslation`,
+  `getTranslatedVerses`). These are uncached across requests (React `cache()`
+  only dedupes within one request) and all pages set `export const dynamic = "force-dynamic"`, so a DB
   change is visible on the next request without a rebuild.
 - `src/data/arabic_hafs.json` (read-only) via `src/lib/arabic.ts`: the KFGQPC
   Uthmanic Hafs text, v18, converted from the Complex's `hafsData_v18.json`
@@ -55,7 +56,33 @@ the Arabic with an in-progress note.
 
 `/` (hero, progress, sura grid), `/sura/[id]` (reader with font-size controls,
 share/copy per verse, prev/next), `/sura/[id]/[aya]` (single verse with OG
-metadata, used by the share links), `/about`, `/sitemap.xml`.
+metadata, used by the share links), `/about`, `/sitemap.xml` (home, about,
+started suras and every translated verse), `/robots.txt`. `src/app/error.tsx`
+is the fallback when the database is unreachable.
+
+`/search?q=` matches sura names and does a `LIKE` search over the Tamil text
+(`searchTranslation`, first 50 hits); a verse reference such as `2:255`
+redirects to that verse. `/bookmarks` lists saved verses and loads their text
+from `GET /api/verses?refs=2:255,3:4` (max 200 refs). Search, bookmarks and
+the API are `noindex`.
+
+## Reader state
+
+Everything per-visitor lives in `localStorage` via `src/lib/clientStore.ts`:
+`theme`, `verseScale`, `arabicScale2`, `bookmarks` (JSON array of
+`"sura:aya"`) and `lastRead` (`{ sura, aya, name }`, written by
+`ReadingTracker` on the sura page, shown on the home page by
+`ContinueReading`). `VerseActions` does not receive the verse text as props;
+it reads it from the `data-verse-arabic` / `data-verse-tamil` elements of its
+enclosing `<article>`, so keep those attributes on `Verse`.
+
+## SEO
+
+Every page sets `alternates.canonical`. Pending suras and untranslated verses
+are `noindex, follow` and stay out of the sitemap. Open Graph images come from
+`ogCard()` in `src/lib/og.tsx` (site card, and `Quran <sura>:<aya>` for verse
+pages). They are Latin-only on purpose: `next/og` (Satori) does not shape
+Tamil and crashes on the KFGQPC Arabic, so never put verse text in them.
 
 ## Style
 
@@ -71,6 +98,6 @@ same KFGQPC release: the Complex's encoding differs from Tanzil's (sukun is
 U+06E1, silent-letter mark is U+0652, no tatweel under dagger alif), so do not
 mix this font with Tanzil text or vice versa. Al Qalam
 (`src/fonts/AlQalam.ttf`) is only used by the `icon.tsx` / `apple-icon.tsx`
-generators. Each Arabic verse is followed by its Arabic-Indic number from
+generators and the Open Graph cards. Each Arabic verse is followed by its Arabic-Indic number from
 `ayaMarker()` in `src/lib/arabic.ts`, which the font draws inside the ayah
 ornament; it is display-only and not part of copied text.

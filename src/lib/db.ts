@@ -1,5 +1,6 @@
 import mysql from "mysql2/promise";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { getAyaCount, TOTAL_AYAT } from "./arabic";
 import { isSuraId, SURA_COUNT, type SuraMeta } from "./suras";
 
@@ -11,7 +12,7 @@ function pool(): mysql.Pool {
   if (!globalThis.__pool) {
     const uri = process.env.DATABASE_URL;
     if (!uri) throw new Error("DATABASE_URL is not set");
-    globalThis.__pool = mysql.createPool({ uri, charset: "utf8mb4", connectionLimit: 5 });
+    globalThis.__pool = mysql.createPool({ uri, charset: "utf8mb4", connectionLimit: 5, connectTimeout: 5000 });
   }
   return globalThis.__pool;
 }
@@ -59,21 +60,19 @@ export async function getSuraMeta(id: number): Promise<SuraMeta | undefined> {
   return (await getSuras()).find((s) => s.id === id);
 }
 
-export async function getProgress(): Promise<Progress> {
+export const getProgress = cache(async (): Promise<Progress> => {
   const [rows] = await pool().query<mysql.RowDataPacket[]>(
-    `SELECT sura, COUNT(*) AS done, MAX(aya) AS lastDone
+    `SELECT sura, COUNT(*) AS done, MAX(aya) AS lastDone, MAX(updated_at) AS updatedAt
      FROM faheem_translation GROUP BY sura`,
-  );
-  const [[meta]] = await pool().query<mysql.RowDataPacket[]>(
-    "SELECT MAX(updated_at) AS updatedAt FROM faheem_translation",
   );
   const bySura = new Map(rows.map((r) => [Number(r.sura), r]));
   const suras: SuraProgress[] = [];
-  let doneAyat = 0, completedSuras = 0, ongoingSuras = 0;
+  let doneAyat = 0, completedSuras = 0, ongoingSuras = 0, updatedAt = 0;
   for (let id = 1; id <= SURA_COUNT; id++) {
     const total = getAyaCount(id);
     const r = bySura.get(id);
     const done = r ? Number(r.done) : 0;
+    if (r?.updatedAt) updatedAt = Math.max(updatedAt, new Date(r.updatedAt).getTime());
     const status: SuraStatus = done === 0 ? "pending" : done >= total ? "completed" : "ongoing";
     if (status === "completed") completedSuras++;
     if (status === "ongoing") ongoingSuras++;
@@ -87,8 +86,15 @@ export async function getProgress(): Promise<Progress> {
     completedSuras,
     ongoingSuras,
     suras,
-    updatedAt: meta?.updatedAt ? new Date(meta.updatedAt).toISOString() : null,
+    updatedAt: updatedAt ? new Date(updatedAt).toISOString() : null,
   };
+});
+
+export async function getTranslatedVerses(): Promise<{ sura: number; aya: number; updatedAt: Date }[]> {
+  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+    "SELECT sura, aya, updated_at FROM faheem_translation ORDER BY sura, aya",
+  );
+  return rows.map((r) => ({ sura: Number(r.sura), aya: Number(r.aya), updatedAt: new Date(r.updated_at) }));
 }
 
 export async function getSuraTranslation(sura: number): Promise<Record<number, string>> {
@@ -99,10 +105,37 @@ export async function getSuraTranslation(sura: number): Promise<Record<number, s
   return Object.fromEntries(rows.map((r) => [Number(r.aya), String(r.text)]));
 }
 
-export async function getVerseTranslation(sura: number, aya: number): Promise<string | null> {
+export const getVerseTranslation = cache(async (sura: number, aya: number): Promise<string | null> => {
   const [rows] = await pool().query<mysql.RowDataPacket[]>(
     "SELECT text FROM faheem_translation WHERE sura = ? AND aya = ?",
     [sura, aya],
   );
   return rows[0] ? String(rows[0].text) : null;
+});
+
+export type VerseRow = { sura: number; aya: number; text: string };
+
+const toVerseRow = (r: mysql.RowDataPacket): VerseRow => ({
+  sura: Number(r.sura),
+  aya: Number(r.aya),
+  text: String(r.text),
+});
+
+export const SEARCH_LIMIT = 50;
+
+export async function searchTranslation(q: string): Promise<VerseRow[]> {
+  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+    "SELECT sura, aya, text FROM faheem_translation WHERE text LIKE ? ORDER BY sura, aya LIMIT ?",
+    [`%${q.replace(/[\\%_]/g, "\\$&")}%`, SEARCH_LIMIT + 1],
+  );
+  return rows.map(toVerseRow);
+}
+
+export async function getVerses(refs: [number, number][]): Promise<VerseRow[]> {
+  if (!refs.length) return [];
+  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+    "SELECT sura, aya, text FROM faheem_translation WHERE (sura, aya) IN (?)",
+    [refs],
+  );
+  return rows.map(toVerseRow);
 }

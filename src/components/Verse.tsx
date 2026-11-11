@@ -37,10 +37,10 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
         ) : (
           badge
         )}
-        <VerseActions sura={sura} aya={aya} suraName={suraName} arabic={arabic} tamil={tamil} />
+        <VerseActions sura={sura} aya={aya} suraName={suraName} />
       </div>
       <p className="arabic mt-2 text-arabic-fg" lang="ar" dir="rtl">
-        {arabic}&nbsp;<span className="text-accent" aria-hidden>{ayaMarker(aya)}</span>
+        <span data-verse-arabic>{arabic}</span>&nbsp;<span className="text-accent" aria-hidden>{ayaMarker(aya)}</span>
       </p>
       {pending ? (
         <p className="mt-4 flex items-center gap-2 text-sm italic text-muted" lang="ta">
@@ -48,7 +48,7 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
           இந்த வசனத்தின் மொழிபெயர்ப்பு விரைவில் வெளியிடப்படும், இன்ஷா அல்லாஹ்.
         </p>
       ) : (
-        <p className="verse mt-4 text-verse-fg" lang="ta">
+        <p className="verse mt-4 text-verse-fg" lang="ta" data-verse-tamil>
           {tamil}
         </p>
       )}

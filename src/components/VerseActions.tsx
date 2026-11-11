@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { toggleBookmark, useIsBookmarked } from "@/lib/clientStore";
 import { SITE_NAME } from "@/lib/site";
 
-type Props = { sura: number; aya: number; suraName: string; arabic: string; tamil: string | null };
+type Props = { sura: number; aya: number; suraName: string };
 
 const verseUrl = (sura: number, aya: number) => `${window.location.origin}/sura/${sura}/${aya}`;
 
-function buildText({ sura, aya, suraName, arabic, tamil }: Props) {
+function buildText({ sura, aya, suraName }: Props, verse: Element | null | undefined) {
+  const arabic = verse?.querySelector("[data-verse-arabic]")?.textContent ?? "";
+  const tamil = verse?.querySelector("[data-verse-tamil]")?.textContent;
   const lines = [arabic];
   if (tamil) lines.push("", tamil);
   lines.push("", `திருக்குர்ஆன் ${sura}:${aya} (${suraName})`, verseUrl(sura, aya));
@@ -19,17 +22,20 @@ function IconButton({
   onClick,
   children,
   active,
+  pressed,
 }: {
   label: string;
   onClick: () => void;
   children: React.ReactNode;
   active?: boolean;
+  pressed?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
+      aria-pressed={pressed}
       title={label}
       className={`grid size-10 place-items-center rounded-md transition hover:bg-soft sm:size-8 ${
         active ? "text-accent" : "text-muted hover:text-fg"
@@ -70,11 +76,15 @@ export function VerseActions(props: Props) {
     setDone(k);
     setTimeout(() => setDone(null), 1600);
   };
-  const copy = async () => flash((await writeClipboard(buildText(props))) ? "copy" : "fail");
+  const root = useRef<HTMLDivElement>(null);
+  const ref = `${props.sura}:${props.aya}`;
+  const saved = useIsBookmarked(ref);
+  const text = () => buildText(props, root.current?.closest("article"));
+  const copy = async () => flash((await writeClipboard(text())) ? "copy" : "fail");
   const copyLink = async () => flash((await writeClipboard(verseUrl(props.sura, props.aya))) ? "link" : "fail");
   const share = async () => {
     const url = verseUrl(props.sura, props.aya);
-    const data = { title: `${SITE_NAME} ${props.sura}:${props.aya}`, text: buildText(props), url };
+    const data = { title: `${SITE_NAME} ${props.sura}:${props.aya}`, text: text(), url };
     if (typeof navigator.share === "function") {
       try {
         await navigator.share(data);
@@ -88,12 +98,17 @@ export function VerseActions(props: Props) {
   };
 
   return (
-    <div className="relative flex items-center gap-0.5" role="group" aria-label="வசனச் செயல்கள்">
+    <div ref={root} className="relative flex items-center gap-0.5" role="group" aria-label="வசனச் செயல்கள்">
       {done === "fail" && (
         <span role="status" className="absolute right-0 top-11 whitespace-nowrap rounded-md bg-fg px-2 py-1 text-xs text-bg">
           நகலெடுக்க முடியவில்லை
         </span>
       )}
+      <IconButton label={saved ? "சேமிப்பிலிருந்து நீக்கு" : "வசனத்தைச் சேமி"} onClick={() => toggleBookmark(ref)} active={saved} pressed={saved}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 4h12v17l-6-4-6 4z" />
+        </svg>
+      </IconButton>
       <IconButton label={done === "share" ? "பகிரப்பட்டது" : "வசனத்தைப் பகிர்"} onClick={share} active={done === "share"}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />

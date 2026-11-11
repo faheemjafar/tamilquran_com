@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReadingSettings } from "@/components/ReadingSettings";
+import { ReadingTracker } from "@/components/ReadingTracker";
 import { Verse } from "@/components/Verse";
 import { BismillahArt } from "@/components/BismillahArt";
 import { getArabicAya, getAyaCount, hasBismillahHeading } from "@/lib/arabic";
@@ -15,9 +16,12 @@ type Params = { id: string };
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const meta = await getSuraMeta(Number((await params).id));
   if (!meta) return {};
+  const pending = (await getProgress()).suras[meta.id - 1].status === "pending";
   return {
     title: `${meta.ta} (${meta.en})`,
     description: `ஸூரா ${meta.ta} (${meta.meaning}) தமிழ் மொழிபெயர்ப்பு, அரபு மூலத்துடன்.`,
+    alternates: { canonical: `/sura/${meta.id}` },
+    robots: pending ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -89,6 +93,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-4 sm:py-6">
+      <ReadingTracker sura={id} name={meta.ta} />
       <SuraNav id={id} progress={progress} suras={suras} />
 
       <header className="mt-4 rounded-2xl border border-line bg-elev p-4 text-center shadow-sm sm:mt-6 sm:p-6">

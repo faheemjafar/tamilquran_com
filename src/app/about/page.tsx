@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "இந்த மொழிபெயர்ப்பு பற்றி",
   description: `${SITE_NAME}: ${TRANSLATOR.ta} (${TRANSLATOR.en}) அவர்களின் திருக்குர்ஆன் தமிழ் மொழிபெயர்ப்பு பற்றி.`,
+  alternates: { canonical: "/about" },
 };
 
 const TAMIL_SOURCES = [
