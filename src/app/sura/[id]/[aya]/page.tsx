@@ -25,14 +25,16 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!r) return {};
   const tamil = await getVerseTranslation(r.sura, r.aya);
   const title = `${r.meta.ta} ${r.sura}:${r.aya}`;
-  const description = tamil ?? getArabicAya(r.sura, r.aya);
+  const text = tamil ?? getArabicAya(r.sura, r.aya);
+  const description = text.length > 160 ? `${text.slice(0, 157).trimEnd()}...` : text;
+  const summary = `ஸூரா ${r.meta.ta}, வசனம் ${r.aya}`;
   return {
     title,
     description,
     alternates: { canonical: `/sura/${r.sura}/${r.aya}` },
     robots: tamil === null ? { index: false, follow: true } : undefined,
-    openGraph: { title: `${title} | ${SITE_NAME}`, description, type: "article", siteName: SITE_NAME, locale: "ta_IN" },
-    twitter: { card: "summary", title, description },
+    openGraph: { title: `${title} | ${SITE_NAME}`, description: summary, type: "article", siteName: SITE_NAME, locale: "ta_IN" },
+    twitter: { card: "summary", title, description: summary },
   };
 }
 

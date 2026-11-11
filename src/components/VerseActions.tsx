@@ -1,20 +1,38 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { playVerse, toggleAudio, useVerseAudio } from "@/lib/audio";
 import { toggleBookmark, useIsBookmarked } from "@/lib/clientStore";
 import { SITE_NAME } from "@/lib/site";
+import { VerseImageDialog } from "./VerseImageDialog";
 
 type Props = { sura: number; aya: number; suraName: string };
 
+const LRM = "\u200e";
+
 const verseUrl = (sura: number, aya: number) => `${window.location.origin}/sura/${sura}/${aya}`;
 
-function buildText({ sura, aya, suraName }: Props, verse: Element | null | undefined) {
+type Parts = "both" | "ta" | "ar";
+
+const COPY_OPTIONS: [Parts, string][] = [
+  ["both", "அரபு + தமிழ்"],
+  ["ta", "தமிழ் மட்டும்"],
+  ["ar", "அரபு மட்டும்"],
+];
+
+function buildText(
+  { sura, aya, suraName }: Props,
+  verse: Element | null | undefined,
+  withUrl = true,
+  parts: Parts = "both",
+) {
   const arabic = verse?.querySelector("[data-verse-arabic]")?.textContent ?? "";
   const tamil = verse?.querySelector("[data-verse-tamil]")?.textContent;
-  const lines = [arabic];
-  if (tamil) lines.push("", tamil);
-  lines.push("", `திருக்குர்ஆன் ${sura}:${aya} (${suraName})`, verseUrl(sura, aya));
+  const lines: string[] = [];
+  if (parts !== "ta" || !tamil) lines.push(arabic, "");
+  if (tamil && parts !== "ar") lines.push(tamil + LRM, "");
+  lines.push(`திருக்குர்ஆன் ${sura}:${aya} (${suraName})${LRM}`);
+  if (withUrl) lines.push(verseUrl(sura, aya));
   return lines.join("\n");
 }
 
@@ -72,7 +90,7 @@ async function writeClipboard(text: string): Promise<boolean> {
 }
 
 export function VerseActions(props: Props) {
-  const [done, setDone] = useState<"copy" | "link" | "share" | "image" | "fail" | null>(null);
+  const [done, setDone] = useState<"copy" | "link" | "share" | "fail" | null>(null);
   const flash = (k: typeof done) => {
     setDone(k);
     setTimeout(() => setDone(null), 1600);
@@ -82,33 +100,52 @@ export function VerseActions(props: Props) {
   const saved = useIsBookmarked(ref);
   const audio = useVerseAudio(props.sura, props.aya);
   const play = () => (audio ? toggleAudio() : playVerse(props.sura, props.aya, props.suraName));
+  const [image, setImage] = useState<{ file: File; url: string } | null>(null);
+  const closeImage = useCallback(
+    () =>
+      setImage((cur) => {
+        if (cur) URL.revokeObjectURL(cur.url);
+        return null;
+      }),
+    [],
+  );
   const shareImage = async () => {
-    const verse = root.current?.closest("article");
-    const { renderVerseImage } = await import("@/lib/verseImage");
-    const blob = verse && (await renderVerseImage(verse, `திருக்குர்ஆன் ${ref} (${props.suraName})`));
-    if (!blob) return flash("fail");
-    const file = new File([blob], `quran-${props.sura}-${props.aya}.png`, { type: "image/png" });
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: `${SITE_NAME} ${ref}` });
-      } catch {
-        /* user cancelled */
-      }
-    } else {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(file);
-      a.download = file.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    try {
+      const { renderVerseImage } = await import("@/lib/verseImage");
+      const el = root.current?.closest("article");
+      const blob = el && (await renderVerseImage(el, `திருக்குர்ஆன் ${ref} (${props.suraName})`));
+      if (!blob) return flash("fail");
+      const file = new File([blob], `quran-${props.sura}-${props.aya}.png`, { type: "image/png" });
+      setImage({ file, url: URL.createObjectURL(file) });
+    } catch {
+      flash("fail");
     }
-    flash("image");
   };
-  const text = () => buildText(props, root.current?.closest("article"));
-  const copy = async () => flash((await writeClipboard(text())) ? "copy" : "fail");
+  const [menu, setMenu] = useState(false);
+  const verse = () => root.current?.closest("article");
+  const text = (withUrl = true, parts: Parts = "both") => buildText(props, verse(), withUrl, parts);
+  const copy = async (parts: Parts = "both") => {
+    setMenu(false);
+    flash((await writeClipboard(text(true, parts))) ? "copy" : "fail");
+  };
+  const openCopy = () => (verse()?.querySelector("[data-verse-tamil]") ? setMenu((m) => !m) : copy());
+
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !root.current?.contains(e.target as Node)) setMenu(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [menu]);
   const copyLink = async () => flash((await writeClipboard(verseUrl(props.sura, props.aya))) ? "link" : "fail");
   const share = async () => {
     const url = verseUrl(props.sura, props.aya);
-    const data = { title: `${SITE_NAME} ${props.sura}:${props.aya}`, text: text(), url };
+    const data = { title: `${SITE_NAME} ${props.sura}:${props.aya}`, text: text(false), url };
     if (typeof navigator.share === "function") {
       try {
         await navigator.share(data);
@@ -123,6 +160,26 @@ export function VerseActions(props: Props) {
 
   return (
     <div ref={root} className="relative flex items-center gap-0.5" role="group" aria-label="வசனச் செயல்கள்">
+      {image && <VerseImageDialog file={image.file} url={image.url} title={`${SITE_NAME} ${ref}`} onClose={closeImage} />}
+      {menu && (
+        <div
+          role="menu"
+          aria-label="நகலெடு"
+          className="absolute right-0 top-full z-10 mt-1 overflow-hidden rounded-lg border border-line bg-elev py-1 text-sm shadow-lg"
+        >
+          {COPY_OPTIONS.map(([parts, label]) => (
+            <button
+              key={parts}
+              type="button"
+              role="menuitem"
+              onClick={() => copy(parts)}
+              className="block w-full whitespace-nowrap px-4 py-2 text-left transition hover:bg-soft"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {done === "fail" && (
         <span role="status" className="absolute right-0 top-11 whitespace-nowrap rounded-md bg-fg px-2 py-1 text-xs text-bg">
           செயல் நிறைவேறவில்லை
@@ -146,12 +203,12 @@ export function VerseActions(props: Props) {
           <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
         </svg>
       </IconButton>
-      <IconButton label={done === "image" ? "படம் தயார்" : "படமாகப் பகிர்"} onClick={shareImage} active={done === "image"}>
+      <IconButton label="படமாகப் பகிர்" onClick={shareImage} active={image !== null}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" />
         </svg>
       </IconButton>
-      <IconButton label={done === "copy" ? "நகலெடுக்கப்பட்டது" : "வசனத்தை நகலெடு"} onClick={copy} active={done === "copy"}>
+      <IconButton label={done === "copy" ? "நகலெடுக்கப்பட்டது" : "வசனத்தை நகலெடு"} onClick={openCopy} active={done === "copy" || menu}>
         {done === "copy" ? (
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>
         ) : (
