@@ -34,12 +34,6 @@ export function SiteHeader() {
           >
             எம்மைப்பற்றி
           </Link>
-          <Link href="/search" aria-label="தேடல்" title="தேடல்" className={ICON_LINK}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" />
-            </svg>
-          </Link>
           <Link href="/bookmarks" aria-label="சேமித்த வசனங்கள்" title="சேமித்த வசனங்கள்" className={ICON_LINK}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 4h12v17l-6-4-6 4z" />

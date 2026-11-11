@@ -60,11 +60,9 @@ metadata, used by the share links), `/about`, `/sitemap.xml` (home, about,
 started suras and every translated verse), `/robots.txt`. `src/app/error.tsx`
 is the fallback when the database is unreachable.
 
-`/search?q=` matches sura names and does a `LIKE` search over the Tamil text
-(`searchTranslation`, first 50 hits); a verse reference such as `2:255`
-redirects to that verse. `/bookmarks` lists saved verses and loads their text
-from `GET /api/verses?refs=2:255,3:4` (max 200 refs). Search, bookmarks and
-the API are `noindex`.
+`/bookmarks` lists saved verses and loads their text from
+`GET /api/verses?refs=2:255,3:4` (max 200 refs). Bookmarks and the API are
+`noindex`.
 
 `/feed.xml` is an RSS feed of the 30 most recently added verses (by
 `created_at`). `/manifest.webmanifest` uses the static `public/icon-192.png`

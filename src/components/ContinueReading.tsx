@@ -16,7 +16,7 @@ export function ContinueReading() {
   return (
     <Link
       href={`/sura/${last.sura}#aya-${last.aya}`}
-      className="rounded-full border border-gold/50 bg-gold-soft px-4 py-2.5 text-sm font-medium transition hover:opacity-90 sm:py-2"
+      className="mt-3 inline-block rounded-full border border-gold/50 bg-gold-soft px-4 py-2 text-sm font-medium transition hover:opacity-90 sm:py-1.5"
     >
       தொடர்ந்து வாசிக்க · {last.name} {last.sura}:{last.aya}
     </Link>

@@ -125,16 +125,6 @@ const toVerseRow = (r: mysql.RowDataPacket): VerseRow => ({
   text: String(r.text),
 });
 
-export const SEARCH_LIMIT = 50;
-
-export async function searchTranslation(q: string): Promise<VerseRow[]> {
-  const [rows] = await pool().query<mysql.RowDataPacket[]>(
-    "SELECT sura, aya, text FROM faheem_translation WHERE text LIKE ? ORDER BY sura, aya LIMIT ?",
-    [`%${q.replace(/[\\%_]/g, "\\$&")}%`, SEARCH_LIMIT + 1],
-  );
-  return rows.map(toVerseRow);
-}
-
 export async function getVerses(refs: [number, number][]): Promise<VerseRow[]> {
   if (!refs.length) return [];
   const [rows] = await pool().query<mysql.RowDataPacket[]>(
