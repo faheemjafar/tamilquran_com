@@ -1,6 +1,7 @@
 import mysql from "mysql2/promise";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import DAILY_VERSES from "@/data/daily_verses.json";
 import { getAyaCount, TOTAL_AYAT } from "./arabic";
 import { isSuraId, SURA_COUNT, type SuraMeta } from "./suras";
 
@@ -143,11 +144,25 @@ export async function getRecentVerses(limit: number): Promise<(VerseRow & { crea
   return rows.map((r) => ({ ...toVerseRow(r), createdAt: new Date(r.created_at) }));
 }
 
-export async function getDailyVerse(seed: string): Promise<VerseRow | null> {
+// FNV-1a; used to give each verse a stable per-day sort key.
+function hash(s: string) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
+// A random verse per day from the curated list, limited to verses already translated.
+// Falls back to any short translated verse while none of the list is translated.
+export async function getDailyVerse(date: string): Promise<VerseRow | null> {
+  const translated = await getVerses(DAILY_VERSES.map((k) => k.split(":").map(Number) as [number, number]));
+  if (translated.length) {
+    const score = (v: VerseRow) => hash(`${date}:${v.sura}:${v.aya}`);
+    return translated.reduce((best, v) => (score(v) < score(best) ? v : best));
+  }
   const [rows] = await pool().query<mysql.RowDataPacket[]>(
     `SELECT sura, aya, text FROM faheem_translation WHERE CHAR_LENGTH(text) <= 280
      ORDER BY MD5(CONCAT(?, ':', sura, ':', aya)) LIMIT 1`,
-    [seed],
+    [date],
   );
   return rows[0] ? toVerseRow(rows[0]) : null;
 }

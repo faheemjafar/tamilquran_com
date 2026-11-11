@@ -95,8 +95,13 @@ enclosing `<article>`, so keep those attributes on `Verse`.
   playback on navigation.
 - Share as image: `src/lib/verseImage.ts` draws the card on a canvas in the
   browser, which shapes Tamil and Arabic correctly (unlike `next/og`).
-- Verse of the day: `getDailyVerse(date)` picks one short translated verse per
-  day (Asia/Kolkata date), shown on the home page by `DailyVerse`.
+- Verse of the day: `src/data/daily_verses.json` is a curated list of verse
+  keys in Quran order (Quran.com's `data/ayah_of_the_day.json` picks plus
+  reviewed themed picks; rulings, narrative fragments and warnings about
+  disbelievers were left out). `getDailyVerse(date)` picks one at random per
+  day (hash of the Asia/Kolkata date) among the ones already translated; with
+  none translated it falls back to a short translated verse. Shown on the home
+  page by `DailyVerse`. Edit the JSON to change the list.
 
 ## SEO
 
