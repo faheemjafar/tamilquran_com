@@ -80,6 +80,24 @@ Everything per-visitor lives in `localStorage` via `src/lib/clientStore.ts`:
 it reads it from the `data-verse-arabic` / `data-verse-tamil` elements of its
 enclosing `<article>`, so keep those attributes on `Verse`.
 
+`readMode` (`both` / `ta` / `ar`) is also stored there and mirrored to
+`<html data-read>`; CSS in `globals.css` hides `[data-arabic-line]` or
+`[data-tamil-line]` accordingly.
+
+## Verse features
+
+- Audio: `src/lib/audio.ts` holds one shared `Audio` element and streams
+  Saad Al-Ghamdi from `everyayah.com` (`SSSAAA.mp3`; aya 0 means the
+  Bismillah, played from `001001.mp3`). After a verse ends it continues with
+  the next `article[data-sura][id=aya-N]` on the page, so a sura page plays
+  through and a single-verse page stops. The playing verse gets
+  `data-playing`. `AudioBar` (in the root layout) is the mini player and stops
+  playback on navigation.
+- Share as image: `src/lib/verseImage.ts` draws the card on a canvas in the
+  browser, which shapes Tamil and Arabic correctly (unlike `next/og`).
+- Verse of the day: `getDailyVerse(date)` picks one short translated verse per
+  day (Asia/Kolkata date), shown on the home page by `DailyVerse`.
+
 ## SEO
 
 Every page sets `alternates.canonical`. Pending suras and untranslated verses

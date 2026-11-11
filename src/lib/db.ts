@@ -142,3 +142,12 @@ export async function getRecentVerses(limit: number): Promise<(VerseRow & { crea
   );
   return rows.map((r) => ({ ...toVerseRow(r), createdAt: new Date(r.created_at) }));
 }
+
+export async function getDailyVerse(seed: string): Promise<VerseRow | null> {
+  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+    `SELECT sura, aya, text FROM faheem_translation WHERE CHAR_LENGTH(text) <= 280
+     ORDER BY MD5(CONCAT(?, ':', sura, ':', aya)) LIMIT 1`,
+    [seed],
+  );
+  return rows[0] ? toVerseRow(rows[0]) : null;
+}

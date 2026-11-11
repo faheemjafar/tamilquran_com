@@ -3,6 +3,7 @@ import { Amiri, Mukta_Malar, Noto_Sans_Tamil } from "next/font/google";
 import localFont from "next/font/local";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { AudioBar } from "@/components/AudioBar";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -46,7 +47,7 @@ export const viewport: Viewport = {
   themeColor: "#faf7f0",
 };
 
-const THEME_INIT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");var f=localStorage.getItem("verseScale");if(f)document.documentElement.style.setProperty("--verse-size",f+"rem");var a=localStorage.getItem("arabicScale2");if(a)document.documentElement.style.setProperty("--arabic-size",a+"rem");}catch(e){}})();`;
+const THEME_INIT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");var f=localStorage.getItem("verseScale");if(f)document.documentElement.style.setProperty("--verse-size",f+"rem");var a=localStorage.getItem("arabicScale2");if(a)document.documentElement.style.setProperty("--arabic-size",a+"rem");var r=localStorage.getItem("readMode");if(r)document.documentElement.dataset.read=r;}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter />
+        <AudioBar />
       </body>
     </html>
   );

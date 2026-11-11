@@ -1,6 +1,6 @@
 "use client";
 
-import { notify, useStoredNumber } from "@/lib/clientStore";
+import { notify, useStored, useStoredNumber } from "@/lib/clientStore";
 
 type Cfg = { key: string; prop: string; min: number; max: number; step: number; def: number };
 
@@ -19,10 +19,10 @@ function Stepper({ label, cfg }: { label: string; cfg: Cfg }) {
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <span className="text-xs text-muted">{label}</span>
       <div className="flex items-center overflow-hidden rounded-md border border-line">
-        <button type="button" onClick={() => set(v - cfg.step)} disabled={v <= cfg.min} aria-label={`${label} சிறிதாக்கு`} className="px-2 py-1.5 text-sm hover:bg-soft disabled:opacity-40 disabled:hover:bg-transparent sm:px-2.5 sm:py-1">
+        <button type="button" onClick={() => set(v - cfg.step)} disabled={v <= cfg.min} aria-label={`${label} சிறிதாக்கு`} className="border-r border-line px-2 py-1.5 sm:border-r-0 text-sm hover:bg-soft disabled:opacity-40 disabled:hover:bg-transparent sm:px-2.5 sm:py-1">
           A-
         </button>
-        <span className="min-w-[2.75rem] border-x border-line px-1.5 text-center text-xs tabular-nums text-muted sm:min-w-[3.25rem] sm:px-2">
+        <span className="hidden min-w-[3.25rem] border-x border-line px-2 text-center text-xs tabular-nums text-muted sm:block">
           {Math.round((v / cfg.def) * 100)}%
         </span>
         <button type="button" onClick={() => set(v + cfg.step)} disabled={v >= cfg.max} aria-label={`${label} பெரிதாக்கு`} className="px-2 py-1.5 text-sm hover:bg-soft disabled:opacity-40 disabled:hover:bg-transparent sm:px-2.5 sm:py-1">
@@ -33,9 +33,31 @@ function Stepper({ label, cfg }: { label: string; cfg: Cfg }) {
   );
 }
 
+function ReadMode() {
+  const mode = useStored("readMode") ?? "both";
+  const set = (next: string) => {
+    document.documentElement.dataset.read = next;
+    localStorage.setItem("readMode", next);
+    notify();
+  };
+  return (
+    <select
+      value={mode}
+      onChange={(e) => set(e.target.value)}
+      aria-label="வாசிப்பு முறை"
+      className="min-w-0 rounded-md border border-line bg-elev px-1.5 py-1.5 text-xs sm:px-2 sm:py-1 sm:text-sm"
+    >
+      <option value="both">இரண்டும்</option>
+      <option value="ta">தமிழ்</option>
+      <option value="ar">அரபு</option>
+    </select>
+  );
+}
+
 export function ReadingSettings() {
   return (
-    <div className="flex flex-nowrap items-center justify-between gap-x-3 sm:justify-center sm:gap-x-6">
+    <div className="flex flex-nowrap items-center justify-between gap-x-2 sm:justify-center sm:gap-x-6">
+      <ReadMode />
       <Stepper label="அரபு" cfg={ARABIC} />
       <Stepper label="தமிழ்" cfg={VERSE} />
     </div>

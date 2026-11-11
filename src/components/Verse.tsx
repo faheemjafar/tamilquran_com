@@ -23,7 +23,8 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
   return (
     <article
       id={`aya-${aya}`}
-      className={`scroll-mt-28 rounded-xl px-1 py-5 sm:px-5 ${pending ? "opacity-80" : ""}`}
+      data-sura={sura}
+      className={`scroll-mt-28 rounded-xl px-1 py-5 transition-colors sm:px-5 ${pending ? "opacity-80" : ""}`}
       aria-labelledby={`aya-${aya}-label`}
     >
       <div className="flex items-center justify-between gap-3">
@@ -39,16 +40,16 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
         )}
         <VerseActions sura={sura} aya={aya} suraName={suraName} />
       </div>
-      <p className="arabic mt-2 text-arabic-fg" lang="ar" dir="rtl">
+      <p className="arabic mt-2 text-arabic-fg" lang="ar" dir="rtl" data-arabic-line>
         <span data-verse-arabic>{arabic}</span>&nbsp;<span className="text-accent" aria-hidden>{ayaMarker(aya)}</span>
       </p>
       {pending ? (
-        <p className="mt-4 flex items-center gap-2 text-sm italic text-muted" lang="ta">
+        <p className="mt-4 flex items-center gap-2 text-sm italic text-muted" lang="ta" data-tamil-line>
           <span aria-hidden className="size-1.5 rounded-full bg-gold" />
           இந்த வசனத்தின் மொழிபெயர்ப்பு விரைவில் வெளியிடப்படும், இன்ஷா அல்லாஹ்.
         </p>
       ) : (
-        <p className="verse mt-4 text-verse-fg" lang="ta" data-verse-tamil>
+        <p className="verse mt-4 text-verse-fg" lang="ta" data-verse-tamil data-tamil-line>
           {tamil}
         </p>
       )}

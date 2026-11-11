@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PlaySuraButton } from "@/components/PlaySuraButton";
 import { ReadingSettings } from "@/components/ReadingSettings";
 import { ReadingTracker } from "@/components/ReadingTracker";
 import { Verse } from "@/components/Verse";
@@ -125,6 +126,9 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
             இந்த அத்தியாயம் முழுமையாக மொழிபெயர்க்கப்பட்டுள்ளது, அல்ஹம்துலில்லாஹ்.
           </p>
         )}
+        <div>
+          <PlaySuraButton sura={id} name={meta.ta} bismillah={hasBismillahHeading(id)} />
+        </div>
       </header>
 
       <div className="sticky top-[57px] z-20 -mx-4 mt-4 border-y border-line bg-bg/90 px-4 py-1.5 backdrop-blur sm:mt-6 sm:py-2">

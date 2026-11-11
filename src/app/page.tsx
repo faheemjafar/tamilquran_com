@@ -4,7 +4,8 @@ import { ProgressCard } from "@/components/ProgressCard";
 import { SuraCard } from "@/components/SuraCard";
 import { BismillahArt } from "@/components/BismillahArt";
 import { ContinueReading } from "@/components/ContinueReading";
-import { getProgress, getSuras } from "@/lib/db";
+import { DailyVerse } from "@/components/DailyVerse";
+import { getDailyVerse, getProgress, getSuras } from "@/lib/db";
 import { SITE_NAME, SITE_URL, TRANSLATOR } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [progress, SURAS] = await Promise.all([getProgress(), getSuras()]);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+  const [progress, SURAS, daily] = await Promise.all([getProgress(), getSuras(), getDailyVerse(today)]);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -46,6 +48,12 @@ export default async function HomePage() {
         </p>
         <ContinueReading />
       </section>
+
+      {daily && (
+        <div className="mt-4">
+          <DailyVerse verse={daily} suraName={SURAS[daily.sura - 1]?.ta ?? ""} />
+        </div>
+      )}
 
       <div className="mt-4">
         <ProgressCard progress={progress} />

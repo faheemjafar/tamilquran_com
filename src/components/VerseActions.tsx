@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { playVerse, toggleAudio, useVerseAudio } from "@/lib/audio";
 import { toggleBookmark, useIsBookmarked } from "@/lib/clientStore";
 import { SITE_NAME } from "@/lib/site";
 
@@ -37,7 +38,7 @@ function IconButton({
       aria-label={label}
       aria-pressed={pressed}
       title={label}
-      className={`grid size-10 place-items-center rounded-md transition hover:bg-soft sm:size-8 ${
+      className={`grid size-9 place-items-center rounded-md transition hover:bg-soft sm:size-8 ${
         active ? "text-accent" : "text-muted hover:text-fg"
       }`}
     >
@@ -71,7 +72,7 @@ async function writeClipboard(text: string): Promise<boolean> {
 }
 
 export function VerseActions(props: Props) {
-  const [done, setDone] = useState<"copy" | "link" | "share" | "fail" | null>(null);
+  const [done, setDone] = useState<"copy" | "link" | "share" | "image" | "fail" | null>(null);
   const flash = (k: typeof done) => {
     setDone(k);
     setTimeout(() => setDone(null), 1600);
@@ -79,6 +80,29 @@ export function VerseActions(props: Props) {
   const root = useRef<HTMLDivElement>(null);
   const ref = `${props.sura}:${props.aya}`;
   const saved = useIsBookmarked(ref);
+  const audio = useVerseAudio(props.sura, props.aya);
+  const play = () => (audio ? toggleAudio() : playVerse(props.sura, props.aya, props.suraName));
+  const shareImage = async () => {
+    const verse = root.current?.closest("article");
+    const { renderVerseImage } = await import("@/lib/verseImage");
+    const blob = verse && (await renderVerseImage(verse, `திருக்குர்ஆன் ${ref} (${props.suraName})`));
+    if (!blob) return flash("fail");
+    const file = new File([blob], `quran-${props.sura}-${props.aya}.png`, { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: `${SITE_NAME} ${ref}` });
+      } catch {
+        /* user cancelled */
+      }
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    flash("image");
+  };
   const text = () => buildText(props, root.current?.closest("article"));
   const copy = async () => flash((await writeClipboard(text())) ? "copy" : "fail");
   const copyLink = async () => flash((await writeClipboard(verseUrl(props.sura, props.aya))) ? "link" : "fail");
@@ -101,9 +125,16 @@ export function VerseActions(props: Props) {
     <div ref={root} className="relative flex items-center gap-0.5" role="group" aria-label="வசனச் செயல்கள்">
       {done === "fail" && (
         <span role="status" className="absolute right-0 top-11 whitespace-nowrap rounded-md bg-fg px-2 py-1 text-xs text-bg">
-          நகலெடுக்க முடியவில்லை
+          செயல் நிறைவேறவில்லை
         </span>
       )}
+      <IconButton label={audio === "playing" ? "இடைநிறுத்து" : "ஓதலைக் கேள்"} onClick={play} active={audio !== null}>
+        {audio === "playing" ? (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+        ) : (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M8 5v14l11-7z" /></svg>
+        )}
+      </IconButton>
       <IconButton label={saved ? "சேமிப்பிலிருந்து நீக்கு" : "வசனத்தைச் சேமி"} onClick={() => toggleBookmark(ref)} active={saved} pressed={saved}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M6 4h12v17l-6-4-6 4z" />
@@ -113,6 +144,11 @@ export function VerseActions(props: Props) {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
           <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+        </svg>
+      </IconButton>
+      <IconButton label={done === "image" ? "படம் தயார்" : "படமாகப் பகிர்"} onClick={shareImage} active={done === "image"}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" />
         </svg>
       </IconButton>
       <IconButton label={done === "copy" ? "நகலெடுக்கப்பட்டது" : "வசனத்தை நகலெடு"} onClick={copy} active={done === "copy"}>

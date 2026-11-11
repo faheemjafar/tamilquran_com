@@ -117,3 +117,12 @@ body {
   html { scroll-behavior: auto; }
   :target { animation: none; }
 }
+
+article[data-playing] {
+  background-color: var(--accent-soft);
+}
+
+[data-read="ta"] [data-arabic-line],
+[data-read="ar"] [data-tamil-line] {
+  display: none;
+}
