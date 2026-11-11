@@ -29,7 +29,7 @@ export async function renderVerseImage(verse: Element, caption: string): Promise
   const arFont = `${AR.size}px ${getComputedStyle(arEl).fontFamily}`;
   const taFont = `500 ${TA.size}px ${getComputedStyle(taEl ?? document.body).fontFamily}`;
   const uiFont = getComputedStyle(document.body).fontFamily;
-  await Promise.all([document.fonts.load(arFont, arabic), document.fonts.load(taFont, tamil || "அ")]);
+  await Promise.allSettled([document.fonts.load(arFont, arabic), document.fonts.load(taFont, tamil || "அ")]);
 
   const arLines = wrap(ctx, arabic, arFont);
   const taLines = tamil ? wrap(ctx, tamil, taFont) : [];

@@ -117,7 +117,8 @@ export function VerseActions(props: Props) {
       if (!blob) return flash("fail");
       const file = new File([blob], `quran-${props.sura}-${props.aya}.png`, { type: "image/png" });
       setImage({ file, url: URL.createObjectURL(file) });
-    } catch {
+    } catch (e) {
+      console.error(e);
       flash("fail");
     }
   };

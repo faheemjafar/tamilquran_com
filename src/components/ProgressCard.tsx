@@ -10,7 +10,9 @@ export function ProgressCard({ progress }: { progress: Progress }) {
       )
     : null;
   const num = "font-semibold tabular-nums text-fg";
-  const cell = "sm:px-4";
+  const wide = "lg:flex-auto lg:whitespace-nowrap";
+  const left = `${wide} pr-3`;
+  const right = `${wide} border-l border-line pl-3 lg:px-4`;
   return (
     <section
       aria-label="மொழிபெயர்ப்பின் முன்னேற்றம்"
@@ -32,17 +34,17 @@ export function ProgressCard({ progress }: { progress: Progress }) {
           style={{ width: `${Math.max(pct, 0.5)}%` }}
         />
       </div>
-      <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-line">
-        <span className="sm:pr-4">
+      <div className="mt-2.5 grid grid-cols-2 gap-y-1.5 text-xs text-muted lg:flex">
+        <span className={`${left} lg:pr-4`}>
           <span className={num}>{progress.doneAyat.toLocaleString("en-IN")}</span> /{" "}
           {progress.totalAyat.toLocaleString("en-IN")} வசனங்கள்
         </span>
-        <span className={cell}>
+        <span className={right}>
           <span className={num}>{progress.completedSuras}</span> / {SURA_COUNT} அத்தியாயங்கள் நிறைவு
         </span>
-        {updated && <span className={cell}>கடைசி புதுப்பிப்பு: {updated}</span>}
+        {updated && <span className={`${left} lg:border-l lg:border-line lg:px-4`}>கடைசி புதுப்பிப்பு: {updated}</span>}
         {progress.latest && (
-          <span className={cell}>
+          <span className={right}>
             சமீபத்திய வசனம்{" "}
             <Link
               href={`/sura/${progress.latest.sura}/${progress.latest.aya}`}
