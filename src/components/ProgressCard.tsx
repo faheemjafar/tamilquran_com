@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Progress } from "@/lib/db";
 import { SURA_COUNT } from "@/lib/suras";
 
@@ -41,7 +42,22 @@ export function ProgressCard({ progress }: { progress: Progress }) {
           style={{ width: `${Math.max(pct, 0.5)}%` }}
         />
       </div>
-      {updated && <p className="mt-2 text-xs text-muted">கடைசி புதுப்பிப்பு: {updated}</p>}
+      {updated && (
+        <p className="mt-2 text-xs text-muted">
+          கடைசி புதுப்பிப்பு: {updated}
+          {progress.latest && (
+            <>
+              {" · "}சமீபத்திய வசனம்{" "}
+              <Link
+                href={`/sura/${progress.latest.sura}/${progress.latest.aya}`}
+                className="font-medium tabular-nums text-accent hover:underline"
+              >
+                {progress.latest.sura}:{progress.latest.aya}
+              </Link>
+            </>
+          )}
+        </p>
+      )}
       <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
         <Stat
           label="வசனங்கள்"

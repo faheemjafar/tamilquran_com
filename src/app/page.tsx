@@ -6,19 +6,37 @@ import { BismillahArt } from "@/components/BismillahArt";
 import { ContinueReading } from "@/components/ContinueReading";
 import { SearchBox } from "@/components/SearchBox";
 import { getProgress, getSuras } from "@/lib/db";
-import { TRANSLATOR } from "@/lib/site";
+import { SITE_NAME, SITE_URL, TRANSLATOR } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = {
+  alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
+};
 
 export default async function HomePage() {
   const [progress, SURAS] = await Promise.all([getProgress(), getSuras()]);
   const available = progress.suras.filter((s) => s.status !== "pending");
   const continueFrom = progress.suras.find((s) => s.status === "ongoing") ?? available.at(-1);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: "ta",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${SITE_URL}/search?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
 
   return (
     <div className="mx-auto max-w-5xl px-4">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <section className="pattern -mx-4 border-b border-line px-4 py-6 text-center sm:py-10">
         <BismillahArt />
         <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -41,7 +59,7 @@ export default async function HomePage() {
               href={`/sura/${continueFrom.id}`}
               className="rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-fg shadow-sm transition hover:opacity-90 sm:py-2"
             >
-              {SURAS[continueFrom.id - 1].ta} வாசிக்க
+              {SURAS[continueFrom.id - 1]?.ta} வாசிக்க
             </Link>
             <a
               href="#suras"

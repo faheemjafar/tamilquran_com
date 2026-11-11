@@ -42,8 +42,8 @@ sibling repo `faheems-quran-tamil-translation`, which upserts
   stripped (6236 verses, 114 suras, Kufan numbering). The Bismillah is not
   part of verse 1 in this text; the page shows it as a heading via
   `hasBismillahHeading`. Must be paired with the matching font (see Style).
-- `src/lib/suras.ts`: only the `SuraMeta` type, `SURA_COUNT` (114), `SURA_IDS`,
-  `isSuraId` and `PLACE_TA`. Verse counts come from the Arabic data.
+- `src/lib/suras.ts`: only the `SuraMeta` type, `SURA_COUNT` (114), `isSuraId` and
+  `PLACE_TA`. Verse counts come from the Arabic data.
 
 ## Sura status
 
@@ -65,6 +65,12 @@ is the fallback when the database is unreachable.
 redirects to that verse. `/bookmarks` lists saved verses and loads their text
 from `GET /api/verses?refs=2:255,3:4` (max 200 refs). Search, bookmarks and
 the API are `noindex`.
+
+`/feed.xml` is an RSS feed of the 30 most recently added verses (by
+`created_at`). `/manifest.webmanifest` uses the static `public/icon-192.png`
+and `public/icon-512.png` (the site mark, rendered once with `next/og`).
+`next.config.ts` sets basic security headers for every route (no CSP).
+Hosted on Vercel, which builds on push; there is no separate CI workflow.
 
 ## Reader state
 

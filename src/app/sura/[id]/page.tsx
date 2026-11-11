@@ -7,7 +7,7 @@ import { Verse } from "@/components/Verse";
 import { BismillahArt } from "@/components/BismillahArt";
 import { getArabicAya, getAyaCount, hasBismillahHeading } from "@/lib/arabic";
 import { getProgress, getSuraMeta, getSuras, getSuraTranslation, type Progress } from "@/lib/db";
-import { PLACE_TA, SURA_COUNT, type SuraMeta } from "@/lib/suras";
+import { PLACE_TA, type SuraMeta } from "@/lib/suras";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +44,6 @@ function NavLink({ id, dir, progress, suras }: NavProps & { dir: "prev" | "next"
   if (pending)
     return (
       <span
-        aria-disabled
         title="இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு இன்னும் தொடங்கப்படவில்லை"
         className={`${cls} cursor-not-allowed border-dashed border-line bg-bg text-muted`}
       >
@@ -66,11 +65,11 @@ function SuraNav({ id, progress, suras }: NavProps) {
   const gap = <span className="flex-1 basis-0 sm:flex-none" />;
   return (
     <nav aria-label="அத்தியாய வழிசெலுத்தல்" className="flex items-center justify-between gap-3">
-      {id > 1 ? <NavLink id={id - 1} dir="prev" progress={progress} suras={suras} /> : gap}
+      {suras[id - 2] ? <NavLink id={id - 1} dir="prev" progress={progress} suras={suras} /> : gap}
       <Link href="/#suras" className="hidden shrink-0 px-1 py-2 text-sm text-muted hover:text-fg sm:block">
         அனைத்தும்
       </Link>
-      {id < SURA_COUNT ? <NavLink id={id + 1} dir="next" progress={progress} suras={suras} /> : gap}
+      {suras[id] ? <NavLink id={id + 1} dir="next" progress={progress} suras={suras} /> : gap}
     </nav>
   );
 }

@@ -62,7 +62,6 @@ export function SuraCard({ meta, progress }: { meta: SuraMeta; progress: SuraPro
   if (disabled)
     return (
       <div
-        aria-disabled
         className="min-w-0 rounded-xl border border-dashed border-line bg-bg p-4 opacity-70"
         title="இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு இன்னும் தொடங்கப்படவில்லை"
       >

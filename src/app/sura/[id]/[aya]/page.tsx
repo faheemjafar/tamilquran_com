@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ReadingSettings } from "@/components/ReadingSettings";
 import { Verse } from "@/components/Verse";
 import { getArabicAya, getAyaCount } from "@/lib/arabic";
 import { getSuraMeta, getVerseTranslation } from "@/lib/db";
 import { SITE_NAME } from "@/lib/site";
+import { SURA_COUNT } from "@/lib/suras";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +42,9 @@ export default async function VersePage({ params }: { params: Promise<Params> })
   const { sura, aya, meta } = r;
   const tamil = await getVerseTranslation(sura, aya);
   const total = getAyaCount(sura);
+  const prev =
+    aya > 1 ? { sura, aya: aya - 1 } : sura > 1 ? { sura: sura - 1, aya: getAyaCount(sura - 1) } : null;
+  const next = aya < total ? { sura, aya: aya + 1 } : sura < SURA_COUNT ? { sura: sura + 1, aya: 1 } : null;
   const link = "rounded-lg border border-line bg-elev px-3 py-2 text-sm transition hover:bg-soft sm:py-1.5";
 
   return (
@@ -53,6 +58,10 @@ export default async function VersePage({ params }: { params: Promise<Params> })
         </span>
       </nav>
 
+      <div className="mt-4 border-y border-line py-1.5 sm:py-2">
+        <ReadingSettings />
+      </div>
+
       <div className="mt-6 rounded-2xl border border-line bg-elev shadow-sm">
         <div className="border-b border-line px-4 py-3 text-center text-sm text-muted sm:px-5">
           ஸூரா {sura}. {meta.ta} <span className="arabic !text-lg" lang="ar">{meta.ar}</span>, வசனம் {aya}
@@ -63,16 +72,16 @@ export default async function VersePage({ params }: { params: Promise<Params> })
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        {aya > 1 ? (
-          <Link href={`/sura/${sura}/${aya - 1}`} className={link}>
-            ← வசனம் {aya - 1}
+        {prev ? (
+          <Link href={`/sura/${prev.sura}/${prev.aya}`} className={link}>
+            ← வசனம் {prev.sura === sura ? prev.aya : `${prev.sura}:${prev.aya}`}
           </Link>
         ) : (
           <span />
         )}
-        {aya < total ? (
-          <Link href={`/sura/${sura}/${aya + 1}`} className={link}>
-            வசனம் {aya + 1} →
+        {next ? (
+          <Link href={`/sura/${next.sura}/${next.aya}`} className={link}>
+            வசனம் {next.sura === sura ? next.aya : `${next.sura}:${next.aya}`} →
           </Link>
         ) : (
           <span />

@@ -19,13 +19,13 @@ function Stepper({ label, cfg }: { label: string; cfg: Cfg }) {
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <span className="text-xs text-muted">{label}</span>
       <div className="flex items-center overflow-hidden rounded-md border border-line">
-        <button type="button" onClick={() => set(v - cfg.step)} aria-label={`${label} சிறிதாக்கு`} className="px-2 py-1.5 text-sm hover:bg-soft sm:px-2.5 sm:py-1">
+        <button type="button" onClick={() => set(v - cfg.step)} disabled={v <= cfg.min} aria-label={`${label} சிறிதாக்கு`} className="px-2 py-1.5 text-sm hover:bg-soft disabled:opacity-40 disabled:hover:bg-transparent sm:px-2.5 sm:py-1">
           A-
         </button>
         <span className="min-w-[2.75rem] border-x border-line px-1.5 text-center text-xs tabular-nums text-muted sm:min-w-[3.25rem] sm:px-2">
           {Math.round((v / cfg.def) * 100)}%
         </span>
-        <button type="button" onClick={() => set(v + cfg.step)} aria-label={`${label} பெரிதாக்கு`} className="px-2 py-1.5 text-sm hover:bg-soft sm:px-2.5 sm:py-1">
+        <button type="button" onClick={() => set(v + cfg.step)} disabled={v >= cfg.max} aria-label={`${label} பெரிதாக்கு`} className="px-2 py-1.5 text-sm hover:bg-soft disabled:opacity-40 disabled:hover:bg-transparent sm:px-2.5 sm:py-1">
           A+
         </button>
       </div>

@@ -32,9 +32,9 @@ export type Progress = {
   doneAyat: number;
   percent: number;
   completedSuras: number;
-  ongoingSuras: number;
   suras: SuraProgress[];
   updatedAt: string | null;
+  latest: { sura: number; aya: number } | null;
 };
 
 export const getSuras = unstable_cache(
@@ -67,15 +67,19 @@ export const getProgress = cache(async (): Promise<Progress> => {
   );
   const bySura = new Map(rows.map((r) => [Number(r.sura), r]));
   const suras: SuraProgress[] = [];
-  let doneAyat = 0, completedSuras = 0, ongoingSuras = 0, updatedAt = 0;
+  let doneAyat = 0, completedSuras = 0, updatedAt = 0;
+  let latest: Progress["latest"] = null;
   for (let id = 1; id <= SURA_COUNT; id++) {
     const total = getAyaCount(id);
     const r = bySura.get(id);
     const done = r ? Number(r.done) : 0;
-    if (r?.updatedAt) updatedAt = Math.max(updatedAt, new Date(r.updatedAt).getTime());
+    const t = r?.updatedAt ? new Date(r.updatedAt).getTime() : 0;
+    if (r && t >= updatedAt) {
+      updatedAt = t;
+      latest = { sura: id, aya: Number(r.lastDone) };
+    }
     const status: SuraStatus = done === 0 ? "pending" : done >= total ? "completed" : "ongoing";
     if (status === "completed") completedSuras++;
-    if (status === "ongoing") ongoingSuras++;
     doneAyat += done;
     suras.push({ id, total, done, lastDone: r ? Number(r.lastDone) : 0, status });
   }
@@ -84,9 +88,9 @@ export const getProgress = cache(async (): Promise<Progress> => {
     doneAyat,
     percent: (doneAyat / TOTAL_AYAT) * 100,
     completedSuras,
-    ongoingSuras,
     suras,
     updatedAt: updatedAt ? new Date(updatedAt).toISOString() : null,
+    latest,
   };
 });
 
@@ -138,4 +142,13 @@ export async function getVerses(refs: [number, number][]): Promise<VerseRow[]> {
     [refs],
   );
   return rows.map(toVerseRow);
+}
+
+export async function getRecentVerses(limit: number): Promise<(VerseRow & { createdAt: Date })[]> {
+  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+    `SELECT sura, aya, text, created_at FROM faheem_translation
+     ORDER BY created_at DESC, sura DESC, aya DESC LIMIT ?`,
+    [limit],
+  );
+  return rows.map((r) => ({ ...toVerseRow(r), createdAt: new Date(r.created_at) }));
 }
