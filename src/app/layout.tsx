@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Amiri, Mukta_Malar, Noto_Sans_Tamil } from "next/font/google";
 import localFont from "next/font/local";
+import { StatCounter } from "@statcounter/nextjs";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AudioBar } from "@/components/AudioBar";
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter />
         <AudioBar />
+        <StatCounter project_id={13366361} security_code="b2c1e800" />
       </body>
     </html>
   );

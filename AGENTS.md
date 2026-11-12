@@ -69,6 +69,8 @@ is the fallback when the database is unreachable.
 and `public/icon-512.png` (the site mark, rendered once with `next/og`).
 `next.config.ts` sets basic security headers for every route (no CSP).
 Hosted on Vercel, which builds on push; there is no separate CI workflow.
+Analytics: `<StatCounter />` from `@statcounter/nextjs` in the root layout
+(project 13366361).
 
 ## Reader state
 
