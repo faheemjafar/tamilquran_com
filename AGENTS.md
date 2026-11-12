@@ -126,7 +126,8 @@ modification). The font and `arabic_hafs.json` are a matched pair from the
 same KFGQPC release: the Complex's encoding differs from Tanzil's (sukun is
 U+06E1, silent-letter mark is U+0652, no tatweel under dagger alif), so do not
 mix this font with Tanzil text or vice versa. Al Qalam
-(`src/fonts/AlQalam.ttf`) is only used by the `icon.tsx` / `apple-icon.tsx`
-generators and the Open Graph cards. Each Arabic verse is followed by its Arabic-Indic number from
+(`src/fonts/AlQalam.ttf`) is only used by the Open Graph cards. The site
+logo is `public/logo.webp` (header); `src/app/icon.png` and
+`src/app/apple-icon.png` are resized from it. Each Arabic verse is followed by its Arabic-Indic number from
 `ayaMarker()` in `src/lib/arabic.ts`, which the font draws inside the ayah
 ornament; it is display-only and not part of copied text.

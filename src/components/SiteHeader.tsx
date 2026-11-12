@@ -1,5 +1,5 @@
+import Image from "next/image";
 import Link from "next/link";
-import { SITE_NAME, SITE_NAME_EN } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
 
 const ICON_LINK = "grid size-9 place-items-center rounded-md text-muted transition hover:bg-soft hover:text-fg";
@@ -9,16 +9,11 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
         <Link href="/" className="group flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-fg shadow-sm">
-            <span className="arabic !text-xl !leading-none" aria-hidden>
-              ق
-            </span>
-          </span>
-          <span className="min-w-0 leading-tight">
-            <span className="block whitespace-nowrap text-base font-semibold tracking-wide">{SITE_NAME}</span>
-            <span className="hidden text-[11px] uppercase tracking-[0.2em] text-muted sm:block">
-              {SITE_NAME_EN}
-            </span>
+          <Image src="/logo.webp" alt="" width={40} height={40} loading="eager" className="size-10 shrink-0" />
+          <span className="whitespace-nowrap text-lg tracking-tight">
+            <span className="font-semibold">Tamil</span>
+            <span className="font-semibold text-accent">Quran</span>
+            <span className="text-muted">.com</span>
           </span>
         </Link>
         <nav className="flex shrink-0 items-center gap-0.5 text-sm sm:gap-1">

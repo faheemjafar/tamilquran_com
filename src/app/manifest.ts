@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE, SITE_TITLE } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: SITE_NAME,
+    name: SITE_TITLE,
     short_name: SITE_NAME,
     description: SITE_TAGLINE,
     lang: "ta",

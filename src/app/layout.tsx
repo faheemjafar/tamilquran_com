@@ -5,7 +5,7 @@ import { StatCounter } from "@statcounter/nextjs";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AudioBar } from "@/components/AudioBar";
-import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const tamilSans = Noto_Sans_Tamil({
@@ -36,7 +36,7 @@ const arabic = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  title: { default: SITE_TITLE, template: `%s | ${SITE_TITLE}` },
   description: SITE_TAGLINE,
   openGraph: { siteName: SITE_NAME, type: "website", locale: "ta_IN" },
 };

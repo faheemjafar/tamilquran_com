@@ -1,5 +1,5 @@
 import { getRecentVerses, getSuras } from "@/lib/db";
-import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { SITE_TAGLINE, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>
-<title>${esc(SITE_NAME)}</title>
+<title>${esc(SITE_TITLE)}</title>
 <link>${SITE_URL}</link>
 <description>${esc(SITE_TAGLINE)}</description>
 <language>ta</language>

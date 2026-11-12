@@ -42,7 +42,7 @@ export default async function HomePage() {
           திருக்குர்ஆன், தமிழில்
         </h1>
         <p className="mx-auto mt-1 max-w-3xl text-pretty text-sm text-muted">
-          அரபு மூலத்திலிருந்து நேரடியாக எளிய தமிழில் வசனம் வசனமாக மொழிபெயர்க்கப்பட்டு வருகிறது.
+          மொழிபெயர்ப்புப் பணிகள் நடைபெற்று வருகிறது. அல்ஹம்துலில்லாஹ்
         </p>
         <p className="mt-1 text-sm text-muted">
           மொழிபெயர்ப்பாளர்:{" "}
