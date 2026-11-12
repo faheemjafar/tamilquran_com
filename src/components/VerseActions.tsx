@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { playVerse, toggleAudio, useVerseAudio } from "@/lib/audio";
-import { toggleBookmark, useIsBookmarked } from "@/lib/clientStore";
 import { SITE_NAME } from "@/lib/site";
 import { VerseImageDialog } from "./VerseImageDialog";
 
@@ -41,20 +40,17 @@ function IconButton({
   onClick,
   children,
   active,
-  pressed,
 }: {
   label: string;
   onClick: () => void;
   children: React.ReactNode;
   active?: boolean;
-  pressed?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      aria-pressed={pressed}
       title={label}
       className={`grid size-9 place-items-center rounded-md transition hover:bg-soft sm:size-8 ${
         active ? "text-accent" : "text-muted hover:text-fg"
@@ -97,7 +93,6 @@ export function VerseActions(props: Props) {
   };
   const root = useRef<HTMLDivElement>(null);
   const ref = `${props.sura}:${props.aya}`;
-  const saved = useIsBookmarked(ref);
   const audio = useVerseAudio(props.sura, props.aya);
   const play = () => (audio ? toggleAudio() : playVerse(props.sura, props.aya, props.suraName));
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
@@ -192,11 +187,6 @@ export function VerseActions(props: Props) {
         ) : (
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M8 5v14l11-7z" /></svg>
         )}
-      </IconButton>
-      <IconButton label={saved ? "சேமிப்பிலிருந்து நீக்கு" : "வசனத்தைச் சேமி"} onClick={() => toggleBookmark(ref)} active={saved} pressed={saved}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 4h12v17l-6-4-6 4z" />
-        </svg>
       </IconButton>
       <IconButton label={done === "share" ? "பகிரப்பட்டது" : "வசனத்தைப் பகிர்"} onClick={share} active={done === "share"}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

@@ -60,10 +60,6 @@ metadata, used by the share links), `/about`, `/sitemap.xml` (home, about,
 started suras and every translated verse), `/robots.txt`. `src/app/error.tsx`
 is the fallback when the database is unreachable.
 
-`/bookmarks` lists saved verses and loads their text from
-`GET /api/verses?refs=2:255,3:4` (max 200 refs). Bookmarks and the API are
-`noindex`.
-
 `/feed.xml` is an RSS feed of the 30 most recently added verses (by
 `created_at`). `/manifest.webmanifest` uses the static `public/icon-192.png`
 and `public/icon-512.png` (the site mark, rendered once with `next/og`).
@@ -75,8 +71,7 @@ Analytics: `<StatCounter />` from `@statcounter/nextjs` in the root layout
 ## Reader state
 
 Everything per-visitor lives in `localStorage` via `src/lib/clientStore.ts`:
-`theme`, `verseScale`, `arabicScale2`, `bookmarks` (JSON array of
-`"sura:aya"`) and `lastRead` (`{ sura, aya, name }`, written by
+`theme`, `verseScale`, `arabicScale2` and `lastRead` (`{ sura, aya, name }`, written by
 `ReadingTracker` on the sura page, shown on the home page by
 `ContinueReading`). `VerseActions` does not receive the verse text as props;
 it reads it from the `data-verse-arabic` / `data-verse-tamil` elements of its
