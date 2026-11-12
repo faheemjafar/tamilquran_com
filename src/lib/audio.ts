@@ -19,7 +19,8 @@ const BASE = "https://everyayah.com/data";
 export type AudioState = { sura: number; aya: number; name: string; playing: boolean; error: boolean };
 
 let audio: HTMLAudioElement | null = null;
-let preloader: HTMLAudioElement | null = null;
+let ahead: { url: string; blob: string | null } | null = null;
+let playingBlob: string | null = null;
 let state: AudioState | null = null;
 let repeat = false;
 const listeners = new Set<() => void>();
@@ -67,7 +68,7 @@ function player() {
   if (!audio) {
     const a = (audio = new Audio());
     a.addEventListener("play", () => state && set({ ...state, playing: true, error: false }));
-    a.addEventListener("pause", () => state && set({ ...state, playing: false }));
+    a.addEventListener("pause", () => state && !a.ended && set({ ...state, playing: false }));
     a.addEventListener("error", () => state && set({ ...state, playing: false, error: true }));
     a.addEventListener("ended", () => {
       if (!state) return;
@@ -95,17 +96,30 @@ function player() {
   return audio;
 }
 
+function fetchAhead(url: string) {
+  if (ahead?.url === url) return;
+  if (ahead?.blob) URL.revokeObjectURL(ahead.blob);
+  const entry: NonNullable<typeof ahead> = (ahead = { url, blob: null });
+  fetch(url)
+    .then((r) => (r.ok ? r.blob() : Promise.reject()))
+    .then((b) => {
+      if (ahead === entry) entry.blob = URL.createObjectURL(b);
+    })
+    .catch(() => {});
+}
+
 export function playVerse(sura: number, aya: number, name: string, scroll = false) {
   const a = player();
-  a.src = src(sura, aya);
+  const url = src(sura, aya);
+  const ready = ahead?.url === url ? ahead.blob : null;
+  if (ready) ahead = null;
+  a.src = ready ?? url;
+  if (playingBlob) URL.revokeObjectURL(playingBlob);
+  playingBlob = ready;
   set({ sura, aya, name, playing: true, error: false });
   a.play().catch(() => state && a.paused && set({ ...state, playing: false }));
   if (scroll) verseEl(sura, aya)?.scrollIntoView({ behavior: "smooth", block: "center" });
-  if (verseEl(sura, aya + 1)) {
-    preloader ??= new Audio();
-    preloader.preload = "auto";
-    preloader.src = src(sura, aya + 1);
-  }
+  if (verseEl(sura, aya + 1)) fetchAhead(src(sura, aya + 1));
 }
 
 export function toggleAudio() {
