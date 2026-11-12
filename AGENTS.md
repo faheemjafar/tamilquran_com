@@ -67,7 +67,7 @@ is the fallback when the database is unreachable.
 
 `/feed.xml` is an RSS feed of the 30 most recently added verses (by
 `created_at`). `/manifest.webmanifest` uses the static `public/icon-192.png`
-and `public/icon-512.png` (the site mark, rendered once with `next/og`).
+and `public/icon-512.png` (`public/logo.webp` on the `#faf7f0` background, generated with `sharp`).
 `next.config.ts` sets basic security headers for every route (no CSP).
 Hosted on Vercel, which builds on push; there is no separate CI workflow.
 Analytics: `<StatCounter />` from `@statcounter/nextjs` in the root layout
@@ -100,8 +100,9 @@ the saved position is already in that sura.
   `reciter`. After a verse ends it continues with
   the next `article[data-sura][id=aya-N]` on the page, so a sura page plays
   through and a single-verse page stops; with repeat on (not persisted) it
-  replays the same verse. The next verse is fetched ahead by a second `Audio`
-  element, lock-screen controls come from the Media Session API, and a load
+  replays the same verse. The next verse is downloaded with `fetch` while the
+  current one plays and handed to the player as a blob URL, so the hand-over
+  needs no network (a locked phone suspends a silent page); lock-screen controls come from the Media Session API, and a load
   failure sets `error` on the state instead of stopping. The playing verse gets
   `data-playing` and `<html>` gets `data-audio` (adds bottom padding for the
   player). `AudioBar` (in the root layout) is the mini player, with the
