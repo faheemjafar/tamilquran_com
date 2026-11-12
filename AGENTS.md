@@ -102,7 +102,10 @@ the saved position is already in that sura.
   through and a single-verse page stops; with repeat on (not persisted) it
   replays the same verse. The next verse is downloaded with `fetch` while the
   current one plays and handed to the player as a blob URL, so the hand-over
-  needs no network (a locked phone suspends a silent page); lock-screen controls come from the Media Session API, and a load
+  needs no network. A second, looping `Audio` element plays generated silence
+  for as long as recitation is playing: it holds the phone's media session
+  (and so the lock-screen controls and the page itself) across the short gap
+  between verses, which a locked phone otherwise uses to suspend the page. Lock-screen controls come from the Media Session API, and a load
   failure sets `error` on the state instead of stopping. The playing verse gets
   `data-playing` and `<html>` gets `data-audio` (adds bottom padding for the
   player). `AudioBar` (in the root layout) is the mini player, with the

@@ -19,6 +19,7 @@ const BASE = "https://everyayah.com/data";
 export type AudioState = { sura: number; aya: number; name: string; playing: boolean; error: boolean };
 
 let audio: HTMLAudioElement | null = null;
+let keeper: HTMLAudioElement | null = null;
 let ahead: { url: string; blob: string | null } | null = null;
 let playingBlob: string | null = null;
 let state: AudioState | null = null;
@@ -55,11 +56,52 @@ function syncMediaSession(next: AudioState | null) {
     : null;
 }
 
+function silence() {
+  const samples = 8000 * 10;
+  const wav = new Uint8Array(44 + samples).fill(128);
+  const view = new DataView(wav.buffer);
+  const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF");
+  view.setUint32(4, 36 + samples, true);
+  text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true);
+  view.setUint32(28, 8000, true);
+  view.setUint16(32, 1, true);
+  view.setUint16(34, 8, true);
+  text(36, "data");
+  view.setUint32(40, samples, true);
+  return URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+}
+
+function keepAlive(on: boolean) {
+  if (!on) return keeper?.pause();
+  if (!keeper) {
+    keeper = new Audio(silence());
+    keeper.loop = true;
+  }
+  if (keeper.paused) keeper.play().catch(() => {});
+}
+
+function syncPosition() {
+  if (!audio || !("mediaSession" in navigator) || !Number.isFinite(audio.duration)) return;
+  try {
+    navigator.mediaSession.setPositionState({
+      duration: audio.duration,
+      position: Math.min(audio.currentTime, audio.duration),
+      playbackRate: 1,
+    });
+  } catch {}
+}
+
 function set(next: AudioState | null) {
   if (state) verseEl(state.sura, state.aya)?.removeAttribute("data-playing");
   state = next;
   if (next) verseEl(next.sura, next.aya)?.setAttribute("data-playing", "");
   document.documentElement.toggleAttribute("data-audio", next !== null);
+  keepAlive(next?.playing ?? false);
   syncMediaSession(next);
   listeners.forEach((l) => l());
 }
@@ -70,6 +112,7 @@ function player() {
     a.addEventListener("play", () => state && set({ ...state, playing: true, error: false }));
     a.addEventListener("pause", () => state && !a.ended && set({ ...state, playing: false }));
     a.addEventListener("error", () => state && set({ ...state, playing: false, error: true }));
+    for (const type of ["loadedmetadata", "playing", "seeked"]) a.addEventListener(type, syncPosition);
     a.addEventListener("ended", () => {
       if (!state) return;
       if (repeat) {
