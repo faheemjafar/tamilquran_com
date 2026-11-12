@@ -9,14 +9,13 @@ type Props = {
   arabic: string;
   tamil: string | null;
   linkNumber?: boolean;
+  pendingNote?: boolean;
 };
 
-export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }: Props) {
+export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true, pendingNote = false }: Props) {
   const pending = tamil === null;
   const badge = (
-    <span
-      className={`shrink-0 text-sm font-medium tabular-nums ${pending ? "text-muted" : "text-accent"}`}
-    >
+    <span className="shrink-0 text-sm font-medium tabular-nums text-accent">
       {sura}:{aya}
     </span>
   );
@@ -24,10 +23,11 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
     <article
       id={`aya-${aya}`}
       data-sura={sura}
-      className={`scroll-mt-28 rounded-xl px-1 py-5 transition-colors sm:px-5 ${pending ? "opacity-80" : ""}`}
+      data-no-tamil={pending ? "" : undefined}
+      className="scroll-mt-28 rounded-xl px-1 py-5 transition-colors sm:px-5"
       aria-labelledby={`aya-${aya}-label`}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-2">
         <span id={`aya-${aya}-label`} className="sr-only">
           {suraName} வசனம் {aya}
         </span>
@@ -54,10 +54,12 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
         <span data-verse-arabic>{arabic}</span>&nbsp;<span className="text-accent" aria-hidden>{ayaMarker(aya)}</span>
       </p>
       {pending ? (
-        <p className="mt-4 flex items-center gap-2 text-sm italic text-muted" lang="ta" data-tamil-line>
-          <span aria-hidden className="size-1.5 rounded-full bg-gold" />
-          இந்த வசனத்தின் மொழிபெயர்ப்பு விரைவில் வெளியிடப்படும், இன்ஷா அல்லாஹ்.
-        </p>
+        pendingNote && (
+          <p className="mt-4 flex items-center gap-2 text-sm italic text-muted" lang="ta" data-tamil-line>
+            <span aria-hidden className="size-1.5 rounded-full bg-gold" />
+            இந்த வசனத்தின் மொழிபெயர்ப்பு விரைவில் வெளியிடப்படும், இன்ஷா அல்லாஹ்.
+          </p>
+        )
       ) : (
         <p className="verse mt-4 text-verse-fg" lang="ta" data-verse-tamil data-tamil-line>
           {tamil}

@@ -61,7 +61,7 @@ export default async function VersePage({ params }: { params: Promise<Params> })
       </nav>
 
       <div className="mt-4 border-y border-line py-1.5 sm:py-2">
-        <ReadingSettings />
+        <ReadingSettings tamil={tamil !== null} />
       </div>
 
       <div className="mt-6 rounded-2xl border border-line bg-elev shadow-sm">
@@ -69,7 +69,7 @@ export default async function VersePage({ params }: { params: Promise<Params> })
           ஸூரா {sura}. {meta.ta} <span className="arabic !text-lg" lang="ar">{meta.ar}</span>, வசனம் {aya}
         </div>
         <div className="px-2 sm:px-0">
-          <Verse sura={sura} aya={aya} suraName={meta.ta} arabic={getArabicAya(sura, aya)} tamil={tamil} linkNumber={false} />
+          <Verse sura={sura} aya={aya} suraName={meta.ta} arabic={getArabicAya(sura, aya)} tamil={tamil} linkNumber={false} pendingNote />
         </div>
       </div>
 

@@ -36,16 +36,22 @@ function buildText(
   return lines.join("\n");
 }
 
+type MenuName = "copy" | "more";
+
 function IconButton({
   label,
   onClick,
   children,
   active,
+  menu,
+  open,
 }: {
   label: string;
   onClick: () => void;
   children: React.ReactNode;
   active?: boolean;
+  menu?: MenuName;
+  open?: boolean;
 }) {
   return (
     <button
@@ -53,12 +59,50 @@ function IconButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`grid size-9 place-items-center rounded-md transition hover:bg-soft sm:size-8 ${
+      data-menu-trigger={menu}
+      aria-haspopup={menu ? "menu" : undefined}
+      aria-expanded={menu ? open : undefined}
+      className={`grid size-11 place-items-center rounded-md transition hover:bg-soft sm:size-9 ${
         active ? "text-accent" : "text-muted hover:text-fg"
       }`}
     >
       {children}
     </button>
+  );
+}
+
+const MENU_ITEM = "block w-full whitespace-nowrap px-4 py-2.5 text-left transition hover:bg-soft focus:bg-soft";
+
+function Menu({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const items = () => Array.from(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, []);
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const all = items();
+    const i = all.indexOf(document.activeElement as HTMLElement);
+    const to =
+      e.key === "ArrowDown" ? (i + 1) % all.length
+      : e.key === "ArrowUp" ? (i - 1 + all.length) % all.length
+      : e.key === "Home" ? 0
+      : e.key === "End" ? all.length - 1
+      : -1;
+    if (to >= 0) {
+      e.preventDefault();
+      all[to]?.focus();
+    } else if (e.key === "Tab") onClose();
+  };
+  return (
+    <div
+      ref={ref}
+      role="menu"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+      className="absolute right-0 top-full z-10 mt-1 overflow-hidden rounded-lg border border-line bg-elev py-1 text-sm shadow-lg"
+    >
+      {children}
+    </div>
   );
 }
 
@@ -119,19 +163,24 @@ export function VerseActions(props: Props) {
       flash("fail");
     }
   };
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] = useState<MenuName | null>(null);
+  const toggleMenu = (name: MenuName) => setMenu((m) => (m === name ? null : name));
   const verse = () => root.current?.closest("article");
   const text = (withUrl = true, parts: Parts = "both") => buildText(props, verse(), withUrl, parts);
   const copy = async (parts: Parts = "both") => {
-    setMenu(false);
+    setMenu(null);
     flash((await writeClipboard(text(true, parts))) ? "copy" : "fail");
   };
-  const openCopy = () => (verse()?.querySelector("[data-verse-tamil]") ? setMenu((m) => !m) : copy());
+  const openCopy = () => (verse()?.querySelector("[data-verse-tamil]") ? toggleMenu("copy") : copy());
 
   useEffect(() => {
     if (!menu) return;
     const close = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !root.current?.contains(e.target as Node)) setMenu(false);
+      if (e instanceof KeyboardEvent) {
+        if (e.key !== "Escape") return;
+        root.current?.querySelector<HTMLElement>(`[data-menu-trigger="${menu}"]`)?.focus();
+        setMenu(null);
+      } else if (!root.current?.contains(e.target as Node)) setMenu(null);
     };
     document.addEventListener("pointerdown", close);
     document.addEventListener("keydown", close);
@@ -157,29 +206,33 @@ export function VerseActions(props: Props) {
   };
 
   return (
-    <div ref={root} className="relative flex items-center gap-0.5" role="group" aria-label="வசனச் செயல்கள்">
+    <div ref={root} className="relative ml-auto flex items-center sm:gap-0.5" role="group" aria-label="வசனச் செயல்கள்">
       {image && <VerseImageDialog file={image.file} url={image.url} title={`${SITE_NAME} ${ref}`} onClose={closeImage} />}
-      {menu && (
-        <div
-          role="menu"
-          aria-label="நகலெடு"
-          className="absolute right-0 top-full z-10 mt-1 overflow-hidden rounded-lg border border-line bg-elev py-1 text-sm shadow-lg"
-        >
+      {menu === "copy" && (
+        <Menu label="நகலெடு" onClose={() => setMenu(null)}>
           {COPY_OPTIONS.map(([parts, label]) => (
-            <button
-              key={parts}
-              type="button"
-              role="menuitem"
-              onClick={() => copy(parts)}
-              className="block w-full whitespace-nowrap px-4 py-2 text-left transition hover:bg-soft"
-            >
+            <button key={parts} type="button" role="menuitem" onClick={() => copy(parts)} className={MENU_ITEM}>
               {label}
             </button>
           ))}
-        </div>
+        </Menu>
+      )}
+      {menu === "more" && report && (
+        <Menu label="மேலும்" onClose={() => setMenu(null)}>
+          <a
+            href={report}
+            target="_blank"
+            rel="noreferrer"
+            role="menuitem"
+            onClick={() => setMenu(null)}
+            className={MENU_ITEM}
+          >
+            பிழையைத் தெரிவி
+          </a>
+        </Menu>
       )}
       {done === "fail" && (
-        <span role="status" className="absolute right-0 top-11 whitespace-nowrap rounded-md bg-fg px-2 py-1 text-xs text-bg">
+        <span role="status" className="absolute right-0 top-full z-10 mt-1 whitespace-nowrap rounded-md bg-fg px-2 py-1 text-xs text-bg">
           செயல் நிறைவேறவில்லை
         </span>
       )}
@@ -201,7 +254,7 @@ export function VerseActions(props: Props) {
           <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" />
         </svg>
       </IconButton>
-      <IconButton label={done === "copy" ? "நகலெடுக்கப்பட்டது" : "வசனத்தை நகலெடு"} onClick={openCopy} active={done === "copy" || menu}>
+      <IconButton label={done === "copy" ? "நகலெடுக்கப்பட்டது" : "வசனத்தை நகலெடு"} onClick={openCopy} active={done === "copy" || menu === "copy"} menu="copy" open={menu === "copy"}>
         {done === "copy" ? (
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>
         ) : (
@@ -217,18 +270,11 @@ export function VerseActions(props: Props) {
         </svg>
       </IconButton>
       {report && (
-        <a
-          href={report}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="பிழையைத் தெரிவி"
-          title="பிழையைத் தெரிவி"
-          className="grid size-9 place-items-center rounded-md text-muted transition hover:bg-soft hover:text-fg sm:size-8"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 21V4M5 4h12l-2 4 2 4H5" />
+        <IconButton label="மேலும்" onClick={() => toggleMenu("more")} active={menu === "more"} menu="more" open={menu === "more"}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" />
           </svg>
-        </a>
+        </IconButton>
       )}
     </div>
   );

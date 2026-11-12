@@ -33,8 +33,9 @@ function Stepper({ label, glyph, cfg }: { label: string; glyph: string; cfg: Cfg
   );
 }
 
-function ReadMode() {
-  const mode = useStored("readMode") ?? "both";
+function ReadMode({ tamil }: { tamil: boolean }) {
+  const stored = useStored("readMode") ?? "both";
+  const mode = !tamil && stored === "ta" ? "both" : stored;
   const set = (next: string) => {
     document.documentElement.dataset.read = next;
     localStorage.setItem("readMode", next);
@@ -48,16 +49,43 @@ function ReadMode() {
       className="min-w-0 rounded-md border border-line bg-elev px-1.5 py-1.5 text-xs sm:px-2 sm:py-1 sm:text-sm"
     >
       <option value="both">அரபு + தமிழ்</option>
-      <option value="ta">தமிழ் மட்டும்</option>
+      <option value="ta" disabled={!tamil}>
+        தமிழ் மட்டும்
+      </option>
       <option value="ar">அரபு மட்டும்</option>
     </select>
   );
 }
 
-export function ReadingSettings() {
+function JumpToVerse({ verses }: { verses: number }) {
+  const jump = (aya: string) => {
+    if (window.location.hash === `#aya-${aya}`) document.getElementById(`aya-${aya}`)?.scrollIntoView();
+    else window.location.hash = `aya-${aya}`;
+  };
   return (
-    <div className="flex flex-nowrap items-center justify-between gap-x-2 sm:justify-center sm:gap-x-6">
-      <ReadMode />
+    <select
+      value=""
+      onChange={(e) => jump(e.target.value)}
+      aria-label="வசனத்திற்குச் செல்"
+      className="shrink-0 rounded-md border border-line bg-elev px-1.5 py-1.5 text-xs sm:px-2 sm:py-1 sm:text-sm"
+    >
+      <option value="" disabled>
+        வசனம்
+      </option>
+      {Array.from({ length: verses }, (_, i) => (
+        <option key={i + 1} value={i + 1}>
+          {i + 1}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export function ReadingSettings({ verses, tamil = true }: { verses?: number; tamil?: boolean }) {
+  return (
+    <div className="flex flex-nowrap items-center justify-between gap-x-1.5 sm:justify-center sm:gap-x-6">
+      <ReadMode tamil={tamil} />
+      {verses && <JumpToVerse verses={verses} />}
       <Stepper label="அரபு" glyph="ع" cfg={ARABIC} />
       <Stepper label="தமிழ்" glyph="அ" cfg={VERSE} />
     </div>

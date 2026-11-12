@@ -13,9 +13,29 @@ function pool(): mysql.Pool {
   if (!globalThis.__pool) {
     const uri = process.env.DATABASE_URL;
     if (!uri) throw new Error("DATABASE_URL is not set");
-    globalThis.__pool = mysql.createPool({ uri, charset: "utf8mb4", connectionLimit: 5, connectTimeout: 5000 });
+    globalThis.__pool = mysql.createPool({
+      uri,
+      charset: "utf8mb4",
+      connectionLimit: 5,
+      maxIdle: 2,
+      idleTimeout: 30000,
+      enableKeepAlive: true,
+      connectTimeout: 5000,
+    });
   }
   return globalThis.__pool;
+}
+
+const STALE = new Set(["ECONNRESET", "EPIPE", "PROTOCOL_CONNECTION_LOST"]);
+
+async function query(sql: string, values?: unknown[]) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await pool().query<mysql.RowDataPacket[]>(sql, values);
+    } catch (e) {
+      if (attempt === 3 || !STALE.has((e as { code?: string }).code ?? "")) throw e;
+    }
+  }
 }
 
 export type SuraStatus = "completed" | "ongoing" | "pending";
@@ -40,7 +60,7 @@ export type Progress = {
 
 export const getSuras = unstable_cache(
   async (): Promise<SuraMeta[]> => {
-    const [rows] = await pool().query<mysql.RowDataPacket[]>(
+    const [rows] = await query(
       "SELECT id, arabic, english, tamil, meaning, place FROM sura_names ORDER BY id",
     );
     return rows.map((r) => ({
@@ -62,7 +82,7 @@ export async function getSuraMeta(id: number): Promise<SuraMeta | undefined> {
 }
 
 export const getProgress = cache(async (): Promise<Progress> => {
-  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+  const [rows] = await query(
     `SELECT sura, COUNT(*) AS done, MAX(aya) AS lastDone, MAX(updated_at) AS updatedAt
      FROM faheem_translation GROUP BY sura`,
   );
@@ -96,14 +116,14 @@ export const getProgress = cache(async (): Promise<Progress> => {
 });
 
 export async function getTranslatedVerses(): Promise<{ sura: number; aya: number; updatedAt: Date }[]> {
-  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+  const [rows] = await query(
     "SELECT sura, aya, updated_at FROM faheem_translation ORDER BY sura, aya",
   );
   return rows.map((r) => ({ sura: Number(r.sura), aya: Number(r.aya), updatedAt: new Date(r.updated_at) }));
 }
 
 export async function getSuraTranslation(sura: number): Promise<Record<number, string>> {
-  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+  const [rows] = await query(
     "SELECT aya, text FROM faheem_translation WHERE sura = ? ORDER BY aya",
     [sura],
   );
@@ -111,7 +131,7 @@ export async function getSuraTranslation(sura: number): Promise<Record<number, s
 }
 
 export const getVerseTranslation = cache(async (sura: number, aya: number): Promise<string | null> => {
-  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+  const [rows] = await query(
     "SELECT text FROM faheem_translation WHERE sura = ? AND aya = ?",
     [sura, aya],
   );
@@ -128,7 +148,7 @@ const toVerseRow = (r: mysql.RowDataPacket): VerseRow => ({
 
 export async function getVerses(refs: [number, number][]): Promise<VerseRow[]> {
   if (!refs.length) return [];
-  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+  const [rows] = await query(
     "SELECT sura, aya, text FROM faheem_translation WHERE (sura, aya) IN (?)",
     [refs],
   );
@@ -136,7 +156,7 @@ export async function getVerses(refs: [number, number][]): Promise<VerseRow[]> {
 }
 
 export async function getRecentVerses(limit: number): Promise<(VerseRow & { createdAt: Date })[]> {
-  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+  const [rows] = await query(
     `SELECT sura, aya, text, created_at FROM faheem_translation
      ORDER BY created_at DESC, sura DESC, aya DESC LIMIT ?`,
     [limit],
@@ -159,7 +179,7 @@ export async function getDailyVerse(date: string): Promise<VerseRow | null> {
     const score = (v: VerseRow) => hash(`${date}:${v.sura}:${v.aya}`);
     return translated.reduce((best, v) => (score(v) < score(best) ? v : best));
   }
-  const [rows] = await pool().query<mysql.RowDataPacket[]>(
+  const [rows] = await query(
     `SELECT sura, aya, text FROM faheem_translation WHERE CHAR_LENGTH(text) <= 280
      ORDER BY MD5(CONCAT(?, ':', sura, ':', aya)) LIMIT 1`,
     [date],

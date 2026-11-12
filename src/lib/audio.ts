@@ -1,40 +1,96 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { SITE_NAME } from "./site";
 
-export const RECITER = "சஅத் அல்-காமிதி";
-const BASE = "https://everyayah.com/data/Ghamadi_40kbps";
+export const RECITERS = [
+  { id: "Ghamadi_40kbps", name: "சஅத் அல்-காமிதி" },
+  { id: "Alafasy_64kbps", name: "மிஷாரி அல்-அஃபாஸி" },
+  { id: "Abdul_Basit_Murattal_64kbps", name: "அப்துல் பாஸித் அப்துஸ்ஸமத்" },
+  { id: "Husary_64kbps", name: "மஹ்மூத் கலீல் அல்-ஹுஸரி" },
+  { id: "Minshawy_Murattal_128kbps", name: "முஹம்மத் ஸித்தீக் அல்-மின்ஷாவி" },
+  { id: "Abdurrahmaan_As-Sudais_64kbps", name: "அப்துர்ரஹ்மான் அஸ்-ஸுதைஸ்" },
+  { id: "Maher_AlMuaiqly_64kbps", name: "மாஹிர் அல்-முஐகிலி" },
+  { id: "Saood_ash-Shuraym_64kbps", name: "ஸஊத் அஷ்-ஷுரைம்" },
+];
+const RECITER_KEY = "reciter";
+const BASE = "https://everyayah.com/data";
 
-export type AudioState = { sura: number; aya: number; name: string; playing: boolean };
+export type AudioState = { sura: number; aya: number; name: string; playing: boolean; error: boolean };
 
 let audio: HTMLAudioElement | null = null;
+let preloader: HTMLAudioElement | null = null;
 let state: AudioState | null = null;
+let repeat = false;
 const listeners = new Set<() => void>();
 
+function reciterId() {
+  const stored = localStorage.getItem(RECITER_KEY);
+  return RECITERS.some((r) => r.id === stored) ? stored! : RECITERS[0].id;
+}
+
 const pad = (n: number) => String(n).padStart(3, "0");
-const src = (sura: number, aya: number) => `${BASE}/${aya === 0 ? "001001" : pad(sura) + pad(aya)}.mp3`;
+const src = (sura: number, aya: number) =>
+  `${BASE}/${reciterId()}/${aya === 0 ? "001001" : pad(sura) + pad(aya)}.mp3`;
 
 function verseEl(sura: number, aya: number) {
   return document.querySelector<HTMLElement>(`article[data-sura="${sura}"]#aya-${aya}`);
+}
+
+function syncMediaSession(next: AudioState | null) {
+  if (!("mediaSession" in navigator)) return;
+  const ms = navigator.mediaSession;
+  ms.playbackState = next ? (next.playing ? "playing" : "paused") : "none";
+  ms.metadata = next
+    ? new MediaMetadata({
+        title: next.aya === 0 ? `${next.name} · பிஸ்மில்லாஹ்` : `${next.name} ${next.sura}:${next.aya}`,
+        artist: RECITERS.find((r) => r.id === reciterId())?.name,
+        album: SITE_NAME,
+        artwork: [
+          { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+        ],
+      })
+    : null;
 }
 
 function set(next: AudioState | null) {
   if (state) verseEl(state.sura, state.aya)?.removeAttribute("data-playing");
   state = next;
   if (next) verseEl(next.sura, next.aya)?.setAttribute("data-playing", "");
+  document.documentElement.toggleAttribute("data-audio", next !== null);
+  syncMediaSession(next);
   listeners.forEach((l) => l());
 }
 
 function player() {
   if (!audio) {
-    audio = new Audio();
-    audio.addEventListener("play", () => state && set({ ...state, playing: true }));
-    audio.addEventListener("pause", () => state && set({ ...state, playing: false }));
-    audio.addEventListener("error", () => state && stopAudio());
-    audio.addEventListener("ended", () => {
-      if (state && verseEl(state.sura, state.aya + 1)) playVerse(state.sura, state.aya + 1, state.name, true);
+    const a = (audio = new Audio());
+    a.addEventListener("play", () => state && set({ ...state, playing: true, error: false }));
+    a.addEventListener("pause", () => state && set({ ...state, playing: false }));
+    a.addEventListener("error", () => state && set({ ...state, playing: false, error: true }));
+    a.addEventListener("ended", () => {
+      if (!state) return;
+      if (repeat) {
+        a.currentTime = 0;
+        a.play().catch(() => {});
+      } else if (verseEl(state.sura, state.aya + 1)) playVerse(state.sura, state.aya + 1, state.name, true);
       else stopAudio();
     });
+    if ("mediaSession" in navigator) {
+      const handlers: [MediaSessionAction, () => void][] = [
+        ["play", () => a.paused && toggleAudio()],
+        ["pause", () => a.pause()],
+        ["previoustrack", () => skipAudio(-1)],
+        ["nexttrack", () => skipAudio(1)],
+        ["stop", stopAudio],
+      ];
+      for (const [action, handler] of handlers) {
+        try {
+          navigator.mediaSession.setActionHandler(action, handler);
+        } catch {}
+      }
+    }
   }
   return audio;
 }
@@ -42,14 +98,20 @@ function player() {
 export function playVerse(sura: number, aya: number, name: string, scroll = false) {
   const a = player();
   a.src = src(sura, aya);
-  set({ sura, aya, name, playing: true });
+  set({ sura, aya, name, playing: true, error: false });
   a.play().catch(() => state && a.paused && set({ ...state, playing: false }));
   if (scroll) verseEl(sura, aya)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (verseEl(sura, aya + 1)) {
+    preloader ??= new Audio();
+    preloader.preload = "auto";
+    preloader.src = src(sura, aya + 1);
+  }
 }
 
 export function toggleAudio() {
   if (!audio || !state) return;
-  if (audio.paused) audio.play().catch(() => {});
+  if (state.error) playVerse(state.sura, state.aya, state.name);
+  else if (audio.paused) audio.play().catch(() => {});
   else audio.pause();
 }
 
@@ -61,6 +123,17 @@ export function stopAudio() {
   if (!state) return;
   set(null);
   audio?.pause();
+}
+
+export function setReciter(id: string) {
+  localStorage.setItem(RECITER_KEY, id);
+  if (state) playVerse(state.sura, state.aya, state.name);
+  else listeners.forEach((l) => l());
+}
+
+export function toggleRepeat() {
+  repeat = !repeat;
+  listeners.forEach((l) => l());
 }
 
 function subscribe(l: () => void) {
@@ -75,6 +148,18 @@ export function useAudio() {
     subscribe,
     () => state,
     () => null,
+  );
+}
+
+export function useReciter() {
+  return useSyncExternalStore(subscribe, reciterId, () => RECITERS[0].id);
+}
+
+export function useRepeat() {
+  return useSyncExternalStore(
+    subscribe,
+    () => repeat,
+    () => false,
   );
 }
 

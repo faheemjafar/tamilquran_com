@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MobileNav } from "./MobileNav";
 import { SiteMark } from "./SiteMark";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -23,6 +24,7 @@ export function SiteHeader() {
             எம்மைப்பற்றி
           </Link>
           <ThemeToggle />
+          <MobileNav />
         </nav>
       </div>
     </header>

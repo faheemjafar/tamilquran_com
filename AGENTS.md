@@ -52,8 +52,9 @@ sibling repo `faheems-quran-tamil-translation`, which upserts
 ## Sura status
 
 Derived in `getProgress` from row counts: `completed` (all verses present),
-`ongoing` (some), `pending` (none). Pending suras render as disabled cards
-with "விரைவில், இன்ஷா அல்லாஹ்"; on an ongoing sura the untranslated verses show
+`ongoing` (some), `pending` (none). Pending suras are listed as compact rows in a
+collapsible `<details>` (open by default) on the home page and link to their
+Arabic-only sura page (still `noindex`); on an ongoing sura the untranslated verses show
 the Arabic with an in-progress note.
 
 ## Routes
@@ -83,17 +84,28 @@ enclosing `<article>`, so keep those attributes on `Verse`.
 
 `readMode` (`both` / `ta` / `ar`) is also stored there and mirrored to
 `<html data-read>`; CSS in `globals.css` hides `[data-arabic-line]` or
-`[data-tamil-line]` accordingly.
+`[data-tamil-line]` accordingly. Untranslated verses (`article[data-no-tamil]`)
+keep their Arabic even in `ta` mode, and the `ta` option is disabled on
+pending suras and untranslated single-verse pages. In `ar` mode the sura page's `[data-mushaf]`
+verse list also flows as continuous text (verse headers and actions hidden).
+`ReadingTracker` only saves `lastRead` after 15 s on a sura, or at once when
+the saved position is already in that sura.
 
 ## Verse features
 
 - Audio: `src/lib/audio.ts` holds one shared `Audio` element and streams
-  Saad Al-Ghamdi from `everyayah.com` (`SSSAAA.mp3`; aya 0 means the
-  Bismillah, played from `001001.mp3`). After a verse ends it continues with
+  the chosen reciter from `everyayah.com` (`<folder>/SSSAAA.mp3`; aya 0 means
+  the Bismillah, played from `001001.mp3`). `RECITERS` lists the folders
+  (default Saad Al-Ghamdi); the choice is stored in `localStorage` as
+  `reciter`. After a verse ends it continues with
   the next `article[data-sura][id=aya-N]` on the page, so a sura page plays
-  through and a single-verse page stops. The playing verse gets
-  `data-playing`. `AudioBar` (in the root layout) is the mini player and stops
-  playback on navigation.
+  through and a single-verse page stops; with repeat on (not persisted) it
+  replays the same verse. The next verse is fetched ahead by a second `Audio`
+  element, lock-screen controls come from the Media Session API, and a load
+  failure sets `error` on the state instead of stopping. The playing verse gets
+  `data-playing` and `<html>` gets `data-audio` (adds bottom padding for the
+  player). `AudioBar` (in the root layout) is the mini player, with the
+  reciter picker and repeat toggle, and stops playback on navigation.
 - Share as image: `src/lib/verseImage.ts` draws the card on a canvas in the
   browser, which shapes Tamil and Arabic correctly (unlike `next/og`).
 - Verse of the day: `src/data/daily_verses.json` is a curated list of verse
@@ -118,7 +130,7 @@ Tamil UI text throughout, plain modern register with Islamic phrasing where
 natural (இன்ஷா அல்லாஹ், அல்ஹம்துலில்லாஹ்). No em or en dashes. Theme tokens
 live in `src/app/globals.css` (light and `.dark`); Tailwind 4 with the
 `@theme inline` colours `bg`, `elev`, `soft`, `fg`, `muted`, `line`, `accent`,
-`accent-soft`, `accent-fg`, `gold`, `gold-soft`. Fonts: Noto Sans Tamil (UI),
+`accent-soft`, `accent-fg`, `gold`, `gold-soft`, `gold-ink` (gold dark enough for small text; use it instead of `gold` for text). The theme follows `prefers-color-scheme` until the visitor picks one. A global `:focus-visible` outline is set in `globals.css`. Fonts: Noto Sans Tamil (UI),
 Mukta Malar (verse text, `.verse` / `--font-verse`), KFGQPC Uthmanic Hafs
 v18 (Arabic, `src/fonts/UthmanicHafs18.ttf`, free to use/distribute, no
 modification). The font and `arabic_hafs.json` are a matched pair from the

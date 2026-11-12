@@ -8,7 +8,7 @@ export function DailyVerse({ verse, suraName }: { verse: VerseRow; suraName: str
       aria-label="இன்றைய வசனம்"
       className="pattern rounded-2xl border border-gold/30 bg-gold-soft/50 px-5 py-6 text-center sm:px-10 sm:py-8"
     >
-      <h2 className="flex items-center justify-center gap-3 text-xs font-semibold tracking-wide text-gold">
+      <h2 className="flex items-center justify-center gap-3 text-xs font-semibold tracking-wide text-gold-ink">
         <span aria-hidden className="h-px w-10 bg-gold/50" />
         இன்றைய வசனம்
         <span aria-hidden className="h-px w-10 bg-gold/50" />

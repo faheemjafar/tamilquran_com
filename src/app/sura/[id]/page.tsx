@@ -42,19 +42,12 @@ function NavLink({ id, dir, progress, suras }: NavProps & { dir: "prev" | "next"
   const cls = `flex min-w-0 flex-1 basis-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm sm:flex-none sm:max-w-[45%] ${
     dir === "next" ? "justify-end" : ""
   }`;
-  if (pending)
-    return (
-      <span
-        title="இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு இன்னும் தொடங்கப்படவில்லை"
-        className={`${cls} cursor-not-allowed border-dashed border-line bg-bg text-muted`}
-      >
-        {dir === "prev" && arrow}
-        {label}
-        {dir === "next" && arrow}
-      </span>
-    );
   return (
-    <Link href={`/sura/${id}`} className={`${cls} border-line bg-elev transition hover:bg-soft`}>
+    <Link
+      href={`/sura/${id}`}
+      title={pending ? "இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு இன்னும் தொடங்கப்படவில்லை; அரபு மூலம் மட்டும்" : undefined}
+      className={`${cls} border-line transition hover:bg-soft ${pending ? "border-dashed bg-bg text-muted" : "bg-elev"}`}
+    >
       {dir === "prev" && arrow}
       {label}
       {dir === "next" && arrow}
@@ -96,33 +89,33 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
       <ReadingTracker sura={id} name={meta.ta} />
       <SuraNav id={id} progress={progress} suras={suras} />
 
-      <header className="mt-4 rounded-2xl border border-line bg-elev p-4 text-center shadow-sm sm:mt-6 sm:p-6">
+      <header className="mt-4 rounded-2xl border border-line bg-elev px-4 py-3 text-center shadow-sm sm:px-6 sm:py-4">
         <p className="text-xs text-muted">ஸூரா {id}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{meta.ta}</h1>
-        <p className="arabic mt-1 !text-center !text-3xl text-accent sm:!text-4xl" lang="ar">
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{meta.ta}</h1>
+        <p className="arabic !text-center !text-3xl !leading-normal text-accent sm:!text-4xl" lang="ar">
           {meta.ar}
         </p>
-        <p className="mt-2 text-lg text-fg sm:text-xl">{meta.meaning}</p>
-        <p className="mt-1 text-sm text-muted">
+        <p className="text-lg text-fg sm:text-xl">{meta.meaning}</p>
+        <p className="text-sm text-muted">
           {meta.en} · {PLACE_TA[meta.place]}வில் அருளப்பட்டது · {total} வசனங்கள்
         </p>
         {sp.status === "ongoing" && (
-          <div className="mx-auto mt-4 max-w-sm">
+          <div className="mx-auto mt-2 max-w-sm">
             <div className="h-1.5 overflow-hidden rounded-full bg-soft">
               <div className="h-full rounded-full bg-accent" style={{ width: `${(done / total) * 100}%` }} />
             </div>
-            <p className="mt-1.5 text-xs text-muted">
+            <p className="mt-1 text-xs text-muted">
               {done} / {total} வசனங்கள் மொழிபெயர்க்கப்பட்டுள்ளன; மீதமுள்ளவற்றின் மொழிபெயர்ப்புப் பணிகள் விரைவில் முடிவடையும், இன்ஷா அல்லாஹ்.
             </p>
           </div>
         )}
         {sp.status === "pending" && (
-          <p className="mt-3 inline-block rounded-full bg-soft px-3 py-1 text-xs text-muted">
+          <p className="mt-2 inline-block rounded-full bg-soft px-3 py-1 text-xs text-muted">
             இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு விரைவில் தொடங்கப்படும், இன்ஷா அல்லாஹ்.
           </p>
         )}
         {sp.status === "completed" && (
-          <p className="mt-3 inline-block rounded-full bg-accent-soft px-3 py-1 text-xs text-accent">
+          <p className="mt-2 inline-block rounded-full bg-accent-soft px-3 py-1 text-xs text-accent">
             இந்த அத்தியாயம் முழுமையாக மொழிபெயர்க்கப்பட்டுள்ளது, அல்ஹம்துலில்லாஹ்.
           </p>
         )}
@@ -132,7 +125,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
       </header>
 
       <div className="sticky top-[57px] z-20 -mx-4 mt-4 border-y border-line bg-bg/90 px-4 py-1.5 backdrop-blur sm:mt-6 sm:py-2">
-        <ReadingSettings />
+        <ReadingSettings verses={total} tamil={sp.status !== "pending"} />
       </div>
 
       {hasBismillahHeading(id) && (
@@ -141,11 +134,11 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
         </div>
       )}
 
-      <div className="mx-auto mt-4 max-w-3xl divide-y divide-line">
+      <div data-mushaf className="mx-auto mt-4 max-w-3xl divide-y divide-line">
         {verses.map((v) => (
           <div key={v.aya}>
             {firstPending === v.aya && (
-              <div className="my-4 rounded-xl border border-dashed border-gold/50 bg-gold-soft/60 px-4 py-3 text-sm">
+              <div data-mushaf-hide className="my-4 rounded-xl border border-dashed border-gold/50 bg-gold-soft/60 px-4 py-3 text-sm">
                 <p className="font-medium">
                   {firstPending > 1
                     ? `வசனம் ${firstPending - 1} வரை மட்டுமே மொழிபெயர்ப்பு நிறைவுற்றுள்ளது.`
