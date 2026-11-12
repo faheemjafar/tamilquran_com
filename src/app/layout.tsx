@@ -31,7 +31,7 @@ const amiri = Amiri({
 const arabic = localFont({
   src: "../fonts/UthmanicHafs18.ttf",
   variable: "--font-uthmani",
-  display: "swap",
+  display: "block",
 });
 
 export const metadata: Metadata = {

@@ -19,7 +19,7 @@ function Ornament({ flip = false }: { flip?: boolean }) {
   );
 }
 
-export function BismillahArt({ size = "lg" }: { size?: "lg" | "md" }) {
+export function BismillahArt({ size = "lg", uthmani = false }: { size?: "lg" | "md"; uthmani?: boolean }) {
   return (
     <div className="flex items-center justify-center gap-4" role="img" aria-label={BISMILLAH}>
       <Ornament />
@@ -27,11 +27,15 @@ export function BismillahArt({ size = "lg" }: { size?: "lg" | "md" }) {
         lang="ar"
         dir="rtl"
         aria-hidden
-        className={`bismillah shrink-0 text-accent ${
-          size === "lg" ? "text-[clamp(1.5rem,7vw,3.75rem)]" : "text-[clamp(1.5rem,7vw,3rem)]"
-        }`}
+        className={
+          uthmani
+            ? "arabic min-w-0 !text-center text-accent"
+            : `bismillah shrink-0 text-accent ${
+                size === "lg" ? "text-[clamp(1.5rem,7vw,3.75rem)]" : "text-[clamp(1.5rem,7vw,3rem)]"
+              }`
+        }
       >
-        {"\uFDFD"}
+        {uthmani ? BISMILLAH : "\uFDFD"}
       </span>
       <Ornament flip />
     </div>

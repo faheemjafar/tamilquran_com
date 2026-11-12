@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { playVerse, toggleAudio, useVerseAudio } from "@/lib/audio";
-import { SITE_NAME } from "@/lib/site";
+import { reportUrl, SITE_NAME, TRANSLATOR } from "@/lib/site";
 import { VerseImageDialog } from "./VerseImageDialog";
 
 type Props = { sura: number; aya: number; suraName: string };
@@ -31,6 +31,7 @@ function buildText(
   if (parts !== "ta" || !tamil) lines.push(arabic, "");
   if (tamil && parts !== "ar") lines.push(tamil + LRM, "");
   lines.push(`திருக்குர்ஆன் ${sura}:${aya} (${suraName})${LRM}`);
+  if (tamil && parts !== "ar") lines.push(`மொழிபெயர்ப்பு: ${TRANSLATOR.ta}${LRM}`);
   if (withUrl) lines.push(verseUrl(sura, aya));
   return lines.join("\n");
 }
@@ -93,6 +94,7 @@ export function VerseActions(props: Props) {
   };
   const root = useRef<HTMLDivElement>(null);
   const ref = `${props.sura}:${props.aya}`;
+  const report = reportUrl(props.sura, props.aya);
   const audio = useVerseAudio(props.sura, props.aya);
   const play = () => (audio ? toggleAudio() : playVerse(props.sura, props.aya, props.suraName));
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
@@ -214,6 +216,20 @@ export function VerseActions(props: Props) {
           <path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.5-1.5" />
         </svg>
       </IconButton>
+      {report && (
+        <a
+          href={report}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="பிழையைத் தெரிவி"
+          title="பிழையைத் தெரிவி"
+          className="grid size-9 place-items-center rounded-md text-muted transition hover:bg-soft hover:text-fg sm:size-8"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 21V4M5 4h12l-2 4 2 4H5" />
+          </svg>
+        </a>
+      )}
     </div>
   );
 }

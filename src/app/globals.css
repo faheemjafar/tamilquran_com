@@ -53,7 +53,7 @@
   --font-sans: var(--font-tamil-sans), system-ui, sans-serif;
   --font-verse: var(--font-tamil-verse), var(--font-tamil-sans), system-ui, sans-serif;
   --font-bismillah: var(--font-amiri), "Amiri", "Scheherazade New", serif;
-  --font-arabic: var(--font-uthmani), "KFGQPC Uthmanic Script HAFS", "Scheherazade New", "Traditional Arabic", serif;
+  --font-arabic: var(--font-uthmani), "KFGQPC Uthmanic Script HAFS", serif;
 }
 
 html {
@@ -80,6 +80,7 @@ body {
   direction: rtl;
   text-align: right;
   unicode-bidi: isolate;
+  overflow-wrap: normal;
 }
 
 .bismillah {
@@ -93,7 +94,7 @@ body {
   font-family: var(--font-verse);
   font-size: var(--verse-size);
   font-weight: 500;
-  line-height: 1.6;
+  line-height: 1.8;
   letter-spacing: 0.005em;
   text-rendering: optimizeLegibility;
 }

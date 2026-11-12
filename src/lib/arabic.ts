@@ -6,6 +6,8 @@ const ARABIC = raw as Raw;
 // 1:1 in the KFGQPC encoding, used for the Bismillah heading on the other suras.
 export const BISMILLAH = ARABIC.sura["1"].aya["1"];
 
+export const SAJDAH_MARK = "\u06E9";
+
 export function getAyaCount(sura: number): number {
   return Object.keys(ARABIC.sura[String(sura)]?.aya ?? {}).length;
 }

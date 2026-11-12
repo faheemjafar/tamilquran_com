@@ -19,7 +19,11 @@ sibling repo `faheems-quran-tamil-translation`, which upserts
 
 - `npm i` (Node 20+), copy `.env.example` to `.env.local` and set
   `DATABASE_URL=mysql://user:pass@host:3306/tamilquran` and
-  `NEXT_PUBLIC_SITE_URL` (used for share links and metadata).
+  `NEXT_PUBLIC_SITE_URL` (used for share links and metadata). Optional:
+  `NEXT_PUBLIC_REPORT_FORM_URL` (Google Form `viewform` URL for the
+  per-verse "report an error" link) and `NEXT_PUBLIC_REPORT_FORM_VERSE_ENTRY`
+  (the form's `entry.<id>` field to pre-fill with `sura:aya`); both default
+  to the live form in `src/lib/site.ts`.
 - `npm run dev` (http://localhost:3000). Checks: `npx tsc --noEmit -p .`,
   `npm run lint`, `npm run build`.
 

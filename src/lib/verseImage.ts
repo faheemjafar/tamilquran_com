@@ -1,3 +1,5 @@
+import { TRANSLATOR } from "@/lib/site";
+
 const W = 1080;
 const PAD = 90;
 const AR = { size: 58, line: 112 };
@@ -34,7 +36,8 @@ export async function renderVerseImage(verse: Element, caption: string): Promise
   const arLines = wrap(ctx, arabic, arFont);
   const taLines = tamil ? wrap(ctx, tamil, taFont) : [];
   const gap = taLines.length ? 50 : 0;
-  const footer = 150;
+  const credit = taLines.length ? 44 : 0;
+  const footer = 150 + credit;
   const height = PAD + arLines.length * AR.line + gap + taLines.length * TA.line + footer + PAD;
 
   const css = getComputedStyle(document.documentElement);
@@ -72,7 +75,8 @@ export async function renderVerseImage(verse: Element, caption: string): Promise
   ctx.fillText(caption, W / 2, y + 92);
   ctx.font = `26px ${uiFont}`;
   ctx.fillStyle = color("--fg-muted");
-  ctx.fillText(window.location.host, W / 2, y + 138);
+  if (credit) ctx.fillText(`மொழிபெயர்ப்பு: ${TRANSLATOR.ta}`, W / 2, y + 138);
+  ctx.fillText(window.location.host, W / 2, y + 138 + credit);
 
   return new Promise((resolve) => ctx.canvas.toBlob(resolve, "image/png"));
 }

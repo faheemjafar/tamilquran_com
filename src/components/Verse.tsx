@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ayaMarker } from "@/lib/arabic";
+import { ayaMarker, SAJDAH_MARK } from "@/lib/arabic";
 import { VerseActions } from "./VerseActions";
 
 type Props = {
@@ -31,13 +31,23 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true }:
         <span id={`aya-${aya}-label`} className="sr-only">
           {suraName} வசனம் {aya}
         </span>
-        {linkNumber ? (
-          <Link href={`/sura/${sura}/${aya}`} title={`வசனம் ${sura}:${aya}`} className="rounded hover:underline">
-            {badge}
-          </Link>
-        ) : (
-          badge
-        )}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          {linkNumber ? (
+            <Link href={`/sura/${sura}/${aya}`} title={`வசனம் ${sura}:${aya}`} className="rounded hover:underline">
+              {badge}
+            </Link>
+          ) : (
+            badge
+          )}
+          {arabic.includes(SAJDAH_MARK) && (
+            <span
+              title="ஸஜ்தா திலாவத் (ஓதலின் ஸஜ்தா) வசனம்"
+              className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent"
+            >
+              ஸஜ்தா வசனம்
+            </span>
+          )}
+        </div>
         <VerseActions sura={sura} aya={aya} suraName={suraName} />
       </div>
       <p className="arabic mt-2 text-arabic-fg" lang="ar" dir="rtl" data-arabic-line>

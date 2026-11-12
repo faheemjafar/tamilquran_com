@@ -137,11 +137,11 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
 
       {hasBismillahHeading(id) && (
         <div className="mt-8">
-          <BismillahArt size="md" />
+          <BismillahArt uthmani />
         </div>
       )}
 
-      <div className="mt-4 divide-y divide-line">
+      <div className="mx-auto mt-4 max-w-3xl divide-y divide-line">
         {verses.map((v) => (
           <div key={v.aya}>
             {firstPending === v.aya && (
