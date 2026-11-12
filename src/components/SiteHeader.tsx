@@ -10,7 +10,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
         <Link href="/" className="group flex min-w-0 items-center gap-2.5 sm:gap-3">
           <Image src="/logo.webp" alt="" width={40} height={40} loading="eager" className="size-10 shrink-0" />
-          <span className="whitespace-nowrap text-lg tracking-tight">
+          <span className="whitespace-nowrap text-xl tracking-tight">
             <span className="font-semibold">Tamil</span>
             <span className="font-semibold text-accent">Quran</span>
             <span className="text-muted">.com</span>
