@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { SiteMark } from "./SiteMark";
 import { ThemeToggle } from "./ThemeToggle";
 
 const ICON_LINK = "grid size-9 place-items-center rounded-md text-muted transition hover:bg-soft hover:text-fg";
@@ -9,12 +9,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
         <Link href="/" className="group flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <Image src="/logo.webp" alt="" width={40} height={40} loading="eager" className="size-10 shrink-0" />
-          <span className="whitespace-nowrap text-xl tracking-tight">
-            <span className="font-semibold">Tamil</span>
-            <span className="font-semibold text-accent">Quran</span>
-            <span className="text-muted">.com</span>
-          </span>
+          <SiteMark eager />
         </Link>
         <nav className="flex shrink-0 items-center gap-0.5 text-sm sm:gap-1">
           <Link
