@@ -37,7 +37,7 @@ export function SiteFooter() {
                 <path d="M4 4a16 16 0 0 1 16 16" />
                 <circle cx="5" cy="19" r="1.2" fill="currentColor" />
               </svg>
-              RSS Feed
+              Feed
             </a>
           </nav>
         </div>
