@@ -148,6 +148,18 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
                   அரபு மூலம் மட்டும் கீழே உள்ளது; தமிழ் மொழிபெயர்ப்பு ஒவ்வொரு வசனமாகச்
                   சேர்க்கப்படும், இன்ஷா அல்லாஹ்.
                 </p>
+                {sp.status === "pending" && (
+                  <p className="mt-2">
+                    <a
+                      href={`https://quran.com/${id}?translations=50`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-accent underline-offset-4 hover:underline"
+                    >
+                      அதுவரை இந்த அத்தியாயத்தை Quran.com தளத்தில் ஜான் டிரஸ்ட் தமிழ் மொழிபெயர்ப்புடன் வாசிக்கலாம் ↗
+                    </a>
+                  </p>
+                )}
               </div>
             )}
             <Verse sura={id} aya={v.aya} suraName={meta.ta} arabic={v.arabic} tamil={v.tamil} />
