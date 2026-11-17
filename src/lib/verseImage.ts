@@ -62,11 +62,28 @@ export async function renderVerseImage(verse: Element, caption: string): Promise
   y += gap;
   ctx.direction = "ltr";
   ctx.font = taFont;
-  ctx.fillStyle = color("--verse-fg");
+  const glossEl = taEl?.querySelector(".gloss");
+  const glossColor = glossEl ? getComputedStyle(glossEl).color : color("--fg-muted");
+  ctx.textAlign = "left";
+  let gloss = false;
   for (const line of taLines) {
-    ctx.fillText(line, W / 2, y + TA.line / 2);
+    const runs: { text: string; gloss: boolean }[] = [];
+    for (const part of line.split(/([()])/).filter(Boolean)) {
+      if (part === "(") gloss = true;
+      const last = runs.at(-1);
+      if (last?.gloss === gloss) last.text += part;
+      else runs.push({ text: part, gloss });
+      if (part === ")") gloss = false;
+    }
+    let x = (W - runs.reduce((sum, run) => sum + ctx.measureText(run.text).width, 0)) / 2;
+    for (const run of runs) {
+      ctx.fillStyle = run.gloss ? glossColor : color("--verse-fg");
+      ctx.fillText(run.text, x, y + TA.line / 2);
+      x += ctx.measureText(run.text).width;
+    }
     y += TA.line;
   }
+  ctx.textAlign = "center";
 
   ctx.fillStyle = color("--line");
   ctx.fillRect(W / 2 - 60, y + 44, 120, 2);

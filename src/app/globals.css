@@ -111,6 +111,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+.verse .gloss {
+  color: var(--fg-muted);
+}
+
+.dark .verse .gloss {
+  color: #8f9a94;
+}
+
 .pattern {
   background-image:
     radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--gold) 22%, transparent) 1px, transparent 0);

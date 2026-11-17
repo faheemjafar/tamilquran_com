@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ayaMarker, getArabicAya } from "@/lib/arabic";
 import type { VerseRow } from "@/lib/db";
+import { TamilText } from "./TamilText";
 
 export function DailyVerse({ verse, suraName }: { verse: VerseRow; suraName: string }) {
   return (
@@ -17,7 +18,7 @@ export function DailyVerse({ verse, suraName }: { verse: VerseRow; suraName: str
         {getArabicAya(verse.sura, verse.aya)}&nbsp;<span className="text-accent" aria-hidden>{ayaMarker(verse.aya)}</span>
       </p>
       <p className="verse mx-auto mt-3 max-w-3xl text-pretty !text-lg text-verse-fg" lang="ta">
-        {verse.text}
+        <TamilText text={verse.text} />
       </p>
       <Link
         href={`/sura/${verse.sura}/${verse.aya}`}

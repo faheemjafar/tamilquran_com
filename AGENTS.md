@@ -112,6 +112,10 @@ the saved position is already in that sura.
   reciter picker and repeat toggle, and stops playback on navigation.
 - Share as image: `src/lib/verseImage.ts` draws the card on a canvas in the
   browser, which shapes Tamil and Arabic correctly (unlike `next/og`).
+- Bracketed words: `TamilText` wraps each `(...)` part of the translation
+  (the translator's additions) in `span.gloss`, dimmed by `.verse .gloss` in
+  `globals.css`; the image card dims them the same way. Copied text is
+  unchanged.
 - Verse of the day: `src/data/daily_verses.json` is a curated list of verse
   keys in Quran order (Quran.com's `data/ayah_of_the_day.json` picks plus
   reviewed themed picks; rulings, narrative fragments and warnings about

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ayaMarker, SAJDAH_MARK } from "@/lib/arabic";
+import { TamilText } from "./TamilText";
 import { VerseActions } from "./VerseActions";
 
 type Props = {
@@ -62,7 +63,7 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true, p
         )
       ) : (
         <p className="verse mt-4 text-verse-fg" lang="ta" data-verse-tamil data-tamil-line>
-          {tamil}
+          <TamilText text={tamil} />
         </p>
       )}
     </article>
