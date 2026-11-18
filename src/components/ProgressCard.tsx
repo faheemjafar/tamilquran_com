@@ -45,7 +45,7 @@ export function ProgressCard({ progress }: { progress: Progress }) {
         {updated && <span className={`${left} lg:border-l lg:border-line lg:px-4`}>கடைசி புதுப்பிப்பு: {updated}</span>}
         {progress.latest && (
           <span className={right}>
-            சமீபத்திய வசனம்{" "}
+            கடைசியாக மொழிபெயர்த்தது{" "}
             <Link
               href={`/sura/${progress.latest.sura}/${progress.latest.aya}`}
               className="font-medium tabular-nums text-accent hover:underline"
