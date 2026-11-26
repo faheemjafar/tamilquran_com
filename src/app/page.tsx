@@ -42,13 +42,13 @@ export default async function HomePage() {
           திருக்குர்ஆன் தமிழாக்கம்
         </h1>
         <p className="mx-auto mt-1 max-w-3xl text-pretty text-sm text-muted">
-          மொழிபெயர்ப்புப் பணிகள் நடைபெற்று வருகின்றன, அல்ஹம்துலில்லாஹ்
+          புதிய மொழிபெயர்ப்பு படிப்படியாகச் சேர்க்கப்படுகிறது, இன்ஷா அல்லாஹ்
         </p>
         <ContinueReading />
       </section>
 
       <section id="suras" className="mt-5 scroll-mt-20">
-        <h2 className="mb-3 text-xl font-semibold">தமிழில் வாசிக்கலாம்</h2>
+        <h2 className="mb-3 text-xl font-semibold">இப்போது வாசிக்கலாம்</h2>
         <div className={GRID}>
           {started.map((meta) => (
             <SuraCard key={meta.id} meta={meta} progress={progress.suras[meta.id - 1]} />

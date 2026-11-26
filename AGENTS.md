@@ -53,7 +53,7 @@ sibling repo `faheems-quran-tamil-translation`, which upserts
 
 Derived in `getProgress` from row counts: `completed` (all verses present),
 `ongoing` (some), `pending` (none). Visitors skim rather than read, so the home
-page leads with the started suras ("தமிழில் வாசிக்கலாம்") and lists pending ones
+page leads with the started suras ("இப்போது வாசிக்கலாம்") and lists pending ones
 as compact rows with an "அரபு மட்டும்" badge in a collapsible `<details>` (closed
 by default). They link to their Arabic-only sura page (still `noindex`), where
 `PendingBar` replaces the reading toolbar with a sticky notice linking to the
