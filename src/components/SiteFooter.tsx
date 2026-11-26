@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_TAGLINE, TRANSLATOR } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE, TRANSLATOR } from "@/lib/site";
 import { SiteMark } from "./SiteMark";
 
 const LINKS = [
@@ -41,8 +41,11 @@ export function SiteFooter() {
             </a>
           </nav>
         </div>
-        <div className="mt-8 border-t border-line pt-5 text-center text-xs text-muted sm:text-left">
-          © {new Date().getFullYear()} {TRANSLATOR.ta}. இலவசமாகப் பயன்படுத்தவும் பகிரவும் அனுமதிக்கப்படுகிறது.
+        <div className="mt-8 space-y-1 border-t border-line pt-5 text-center text-xs text-muted">
+          <p>இலவசமாகப் பயன்படுத்தவும் பகிரவும் அனுமதிக்கப்படுகிறது.</p>
+          <p>
+            © {new Date().getFullYear()} {SITE_NAME}
+          </p>
         </div>
       </div>
     </footer>

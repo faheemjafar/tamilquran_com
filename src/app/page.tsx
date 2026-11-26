@@ -6,7 +6,7 @@ import { BismillahArt } from "@/components/BismillahArt";
 import { ContinueReading } from "@/components/ContinueReading";
 import { DailyVerse } from "@/components/DailyVerse";
 import { getDailyVerse, getProgress, getSuras } from "@/lib/db";
-import { SITE_NAME, SITE_URL, TRANSLATOR } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -39,28 +39,16 @@ export default async function HomePage() {
       <section className="pattern -mx-4 border-b border-line px-4 py-4 text-center sm:py-5">
         <BismillahArt size="md" />
         <h1 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
-          திருக்குர்ஆன், தமிழில்
+          திருக்குர்ஆன் தமிழாக்கம்
         </h1>
         <p className="mx-auto mt-1 max-w-3xl text-pretty text-sm text-muted">
-          மொழிபெயர்ப்புப் பணிகள் நடைபெற்று வருகிறது. அல்ஹம்துலில்லாஹ்
-        </p>
-        <p className="mt-1 text-sm text-muted">
-          மொழிபெயர்ப்பாளர்:{" "}
-          <Link href="/about" className="font-medium text-fg underline-offset-4 hover:underline">
-            {TRANSLATOR.ta}
-          </Link>{" "}
-          ({TRANSLATOR.en})
+          மொழிபெயர்ப்புப் பணிகள் நடைபெற்று வருகின்றன, அல்ஹம்துலில்லாஹ்
         </p>
         <ContinueReading />
       </section>
 
       <section id="suras" className="mt-5 scroll-mt-20">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
-          <h2 className="text-xl font-semibold">தமிழில் வாசிக்கலாம்</h2>
-          <span className="text-sm text-muted">
-            {started.length} / {SURAS.length} அத்தியாயங்கள் தமிழில் உள்ளன
-          </span>
-        </div>
+        <h2 className="mb-3 text-xl font-semibold">தமிழில் வாசிக்கலாம்</h2>
         <div className={GRID}>
           {started.map((meta) => (
             <SuraCard key={meta.id} meta={meta} progress={progress.suras[meta.id - 1]} />
