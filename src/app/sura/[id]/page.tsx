@@ -68,36 +68,21 @@ function SuraNav({ id, progress, suras }: NavProps) {
   );
 }
 
-function PendingBar({ id, progress, suras }: NavProps) {
-  const readable = suras.filter((m) => progress.suras[m.id - 1].status !== "pending");
-  const btn = "shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition";
+function PendingBar({ id }: { id: number }) {
   return (
     <div className="sticky top-[calc(3.5rem+1px)] z-20 -mx-4 mt-4 border-y border-gold/40 bg-gold-soft px-4 py-2 sm:mt-6">
       <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <p className="text-sm font-medium text-gold-ink">
           இந்த அத்தியாயத்திற்குத் தமிழ் மொழிபெயர்ப்பு இன்னும் இல்லை; அரபு மூலம் மட்டும்.
         </p>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {readable.slice(0, 2).map((m) => (
-            <Link key={m.id} href={`/sura/${m.id}`} className={`${btn} bg-accent text-accent-fg hover:opacity-90`}>
-              தமிழில்: {m.ta}
-            </Link>
-          ))}
-          {readable.length > 2 && (
-            <Link href="/#suras" className={`${btn} border border-accent/40 text-accent hover:bg-accent-soft`}>
-              மற்றவை
-            </Link>
-          )}
-          <a
-            href={`https://quran.com/${id}?translations=50`}
-            target="_blank"
-            rel="noreferrer"
-            title="Quran.com தளத்தில் ஜான் டிரஸ்ட் தமிழ் மொழிபெயர்ப்புடன்"
-            className={`${btn} border border-line bg-elev text-fg hover:bg-soft`}
-          >
-            Quran.com ↗
-          </a>
-        </div>
+        <a
+          href={`https://quran.com/${id}?translations=50`}
+          target="_blank"
+          rel="noreferrer"
+          className="shrink-0 rounded-md border border-line bg-elev px-2.5 py-1 text-xs font-medium text-fg transition hover:bg-soft"
+        >
+          Quran.com தளத்தில் ஜான் டிரஸ்ட் தமிழ் மொழிபெயர்ப்பை வாசிக்க <span aria-hidden>↗</span>
+        </a>
       </div>
     </div>
   );
@@ -160,7 +145,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
       </header>
 
       {sp.status === "pending" ? (
-        <PendingBar id={id} progress={progress} suras={suras} />
+        <PendingBar id={id} />
       ) : (
         <div className="sticky top-[calc(3.5rem+1px)] z-20 -mx-4 mt-4 border-y border-line bg-bg/90 px-4 py-1.5 backdrop-blur sm:mt-6 sm:py-2">
           <ReadingSettings verses={total} />

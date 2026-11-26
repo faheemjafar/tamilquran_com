@@ -57,7 +57,7 @@ page leads with the started suras ("தமிழில் வாசிக்க�
 as compact rows with an "அரபு மட்டும்" badge in a collapsible `<details>` (closed
 by default). They link to their Arabic-only sura page (still `noindex`), where
 `PendingBar` replaces the reading toolbar with a sticky notice linking to the
-translated suras and Quran.com. Every untranslated verse shows a one-line
+sura on Quran.com (Jan Trust Foundation Tamil translation, id 50). Every untranslated verse shows a one-line
 in-progress note (`Verse` `pendingNote`).
 
 ## Routes
