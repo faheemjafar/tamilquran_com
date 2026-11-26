@@ -5,6 +5,7 @@ import { StatCounter } from "@statcounter/nextjs";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AudioBar } from "@/components/AudioBar";
+import { InlineScript } from "@/components/InlineScript";
 import { SITE_NAME, SITE_TAGLINE, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -59,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${tamilSans.variable} ${tamilVerse.variable} ${arabic.variable} ${amiri.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <InlineScript html={THEME_INIT} />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-fg">
         <a

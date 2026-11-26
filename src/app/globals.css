@@ -134,6 +134,14 @@ body {
   100% { background-color: transparent; }
 }
 
+@media (min-width: 96rem) {
+  html { font-size: 112.5%; }
+}
+
+@media (min-width: 120rem) {
+  html { font-size: 125%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   :target { animation: none; }

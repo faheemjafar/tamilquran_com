@@ -20,7 +20,7 @@ function pool(): mysql.Pool {
       maxIdle: 2,
       idleTimeout: 30000,
       enableKeepAlive: true,
-      connectTimeout: 5000,
+      connectTimeout: process.env.NODE_ENV === "development" ? 20000 : 5000,
     });
   }
   return globalThis.__pool;

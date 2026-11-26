@@ -56,9 +56,9 @@ export function Verse({ sura, aya, suraName, arabic, tamil, linkNumber = true, p
       </p>
       {pending ? (
         pendingNote && (
-          <p className="mt-4 flex items-center gap-2 text-sm italic text-muted" lang="ta" data-tamil-line>
-            <span aria-hidden className="size-1.5 rounded-full bg-gold" />
-            இந்த வசனத்தின் மொழிபெயர்ப்பு விரைவில் வெளியிடப்படும், இன்ஷா அல்லாஹ்.
+          <p className="mt-3 flex items-center gap-2 text-xs text-muted" lang="ta" data-tamil-line>
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-gold" />
+            தமிழ் மொழிபெயர்ப்பு விரைவில், இன்ஷா அல்லாஹ்.
           </p>
         )
       ) : (

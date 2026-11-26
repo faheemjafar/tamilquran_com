@@ -10,7 +10,7 @@ const LINKS = [
 export function SiteFooter() {
   return (
     <footer className="mt-12 border-t border-line bg-soft/60 pb-[env(safe-area-inset-bottom)] sm:mt-16">
-      <div className="mx-auto max-w-5xl px-4 pt-10 pb-6">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-6">
         <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-start sm:justify-between sm:text-left">
           <div className="max-w-sm">
             <Link href="/" className="inline-flex items-center gap-2.5">

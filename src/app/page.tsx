@@ -31,7 +31,7 @@ export default async function HomePage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4">
+    <div className="mx-auto max-w-6xl px-4">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
@@ -54,7 +54,21 @@ export default async function HomePage() {
         <ContinueReading />
       </section>
 
-      <div className="mt-4">
+      <section id="suras" className="mt-5 scroll-mt-20">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
+          <h2 className="text-xl font-semibold">தமிழில் வாசிக்கலாம்</h2>
+          <span className="text-sm text-muted">
+            {started.length} / {SURAS.length} அத்தியாயங்கள் தமிழில் உள்ளன
+          </span>
+        </div>
+        <div className={GRID}>
+          {started.map((meta) => (
+            <SuraCard key={meta.id} meta={meta} progress={progress.suras[meta.id - 1]} />
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-6">
         <ProgressCard progress={progress} />
       </div>
 
@@ -64,17 +78,8 @@ export default async function HomePage() {
         </div>
       )}
 
-      <section id="suras" className="mt-6 scroll-mt-20">
-        <h2 className="mb-3 text-xl font-semibold">அத்தியாயங்கள் (ஸூராக்கள்)</h2>
-        <div className={GRID}>
-          {started.map((meta) => (
-            <SuraCard key={meta.id} meta={meta} progress={progress.suras[meta.id - 1]} />
-          ))}
-        </div>
-      </section>
-
       {pending.length > 0 && (
-        <details open className="group mt-8 rounded-xl border border-line bg-elev shadow-sm">
+        <details className="group mt-8 rounded-xl border border-dashed border-line bg-bg">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
             <div>
               <h2 className="font-semibold">
@@ -82,7 +87,7 @@ export default async function HomePage() {
                 <span className="text-sm font-normal tabular-nums text-muted">({pending.length})</span>
               </h2>
               <p className="mt-0.5 text-xs text-muted">
-                இவற்றின் மொழிபெயர்ப்பு இன்னும் தொடங்கப்படவில்லை; ஒவ்வொன்றாக, இன்ஷா அல்லாஹ், சேர்க்கப்படும். அதுவரை அரபு மூலத்தை வாசிக்கலாம், கேட்கலாம்.
+                இவற்றுக்குத் தமிழ் மொழிபெயர்ப்பு இன்னும் இல்லை; அரபு மூலம் மட்டும் உள்ளது.
               </p>
             </div>
             <svg
@@ -117,9 +122,12 @@ export default async function HomePage() {
                         {meta.ar}
                       </span>
                     </div>
-                    <p className="truncate text-xs text-muted">
-                      {meta.meaning} · {progress.suras[meta.id - 1].total} வசனங்கள்
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-xs text-muted">
+                        {meta.meaning} · {progress.suras[meta.id - 1].total} வசனங்கள்
+                      </p>
+                      <span className="shrink-0 rounded-full bg-soft px-1.5 py-px text-[11px] text-muted">அரபு மட்டும்</span>
+                    </div>
                   </div>
                 </Link>
               </li>

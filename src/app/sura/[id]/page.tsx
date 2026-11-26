@@ -68,6 +68,41 @@ function SuraNav({ id, progress, suras }: NavProps) {
   );
 }
 
+function PendingBar({ id, progress, suras }: NavProps) {
+  const readable = suras.filter((m) => progress.suras[m.id - 1].status !== "pending");
+  const btn = "shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition";
+  return (
+    <div className="sticky top-[calc(3.5rem+1px)] z-20 -mx-4 mt-4 border-y border-gold/40 bg-gold-soft px-4 py-2 sm:mt-6">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <p className="text-sm font-medium text-gold-ink">
+          இந்த அத்தியாயத்திற்குத் தமிழ் மொழிபெயர்ப்பு இன்னும் இல்லை; அரபு மூலம் மட்டும்.
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {readable.slice(0, 2).map((m) => (
+            <Link key={m.id} href={`/sura/${m.id}`} className={`${btn} bg-accent text-accent-fg hover:opacity-90`}>
+              தமிழில்: {m.ta}
+            </Link>
+          ))}
+          {readable.length > 2 && (
+            <Link href="/#suras" className={`${btn} border border-accent/40 text-accent hover:bg-accent-soft`}>
+              மற்றவை
+            </Link>
+          )}
+          <a
+            href={`https://quran.com/${id}?translations=50`}
+            target="_blank"
+            rel="noreferrer"
+            title="Quran.com தளத்தில் ஜான் டிரஸ்ட் தமிழ் மொழிபெயர்ப்புடன்"
+            className={`${btn} border border-line bg-elev text-fg hover:bg-soft`}
+          >
+            Quran.com ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default async function SuraPage({ params }: { params: Promise<Params> }) {
   const id = Number((await params).id);
   const meta = await getSuraMeta(id);
@@ -124,9 +159,13 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
         </div>
       </header>
 
-      <div className="sticky top-[57px] z-20 -mx-4 mt-4 border-y border-line bg-bg/90 px-4 py-1.5 backdrop-blur sm:mt-6 sm:py-2">
-        <ReadingSettings verses={total} tamil={sp.status !== "pending"} />
-      </div>
+      {sp.status === "pending" ? (
+        <PendingBar id={id} progress={progress} suras={suras} />
+      ) : (
+        <div className="sticky top-[calc(3.5rem+1px)] z-20 -mx-4 mt-4 border-y border-line bg-bg/90 px-4 py-1.5 backdrop-blur sm:mt-6 sm:py-2">
+          <ReadingSettings verses={total} />
+        </div>
+      )}
 
       {hasBismillahHeading(id) && (
         <div className="mt-8">
@@ -137,32 +176,16 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
       <div data-mushaf className="mx-auto mt-4 max-w-3xl divide-y divide-line">
         {verses.map((v) => (
           <div key={v.aya}>
-            {firstPending === v.aya && (
+            {firstPending === v.aya && firstPending > 1 && (
               <div data-mushaf-hide className="my-4 rounded-xl border border-dashed border-gold/50 bg-gold-soft/60 px-4 py-3 text-sm">
-                <p className="font-medium">
-                  {firstPending > 1
-                    ? `வசனம் ${firstPending - 1} வரை மட்டுமே மொழிபெயர்ப்பு நிறைவுற்றுள்ளது.`
-                    : "இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு இன்னும் தொடங்கப்படவில்லை."}
-                </p>
+                <p className="font-medium">வசனம் {firstPending - 1} வரை மட்டுமே மொழிபெயர்ப்பு நிறைவுற்றுள்ளது.</p>
                 <p className="mt-0.5 text-muted">
                   அரபு மூலம் மட்டும் கீழே உள்ளது; தமிழ் மொழிபெயர்ப்பு ஒவ்வொரு வசனமாகச்
                   சேர்க்கப்படும், இன்ஷா அல்லாஹ்.
                 </p>
-                {sp.status === "pending" && (
-                  <p className="mt-2">
-                    <a
-                      href={`https://quran.com/${id}?translations=50`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-medium text-accent underline-offset-4 hover:underline"
-                    >
-                      அதுவரை இந்த அத்தியாயத்தை Quran.com தளத்தில் ஜான் டிரஸ்ட் தமிழ் மொழிபெயர்ப்புடன் வாசிக்கலாம் ↗
-                    </a>
-                  </p>
-                )}
               </div>
             )}
-            <Verse sura={id} aya={v.aya} suraName={meta.ta} arabic={v.arabic} tamil={v.tamil} />
+            <Verse sura={id} aya={v.aya} suraName={meta.ta} arabic={v.arabic} tamil={v.tamil} pendingNote />
           </div>
         ))}
       </div>
