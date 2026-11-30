@@ -18,7 +18,7 @@ export function SuraCard({ meta, progress }: { meta: SuraMeta; progress: SuraPro
           style={
             ongoing
               ? {
-                  background: `conic-gradient(color-mix(in oklab, var(--accent) 35%, var(--accent-soft)) ${pct}%, var(--accent-soft) 0)`,
+                  background: `radial-gradient(closest-side, var(--accent-soft) 74%, transparent 76%), conic-gradient(var(--accent) ${pct}%, var(--accent-soft) 0)`,
                 }
               : undefined
           }
