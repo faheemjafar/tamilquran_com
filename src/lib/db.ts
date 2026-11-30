@@ -1,4 +1,4 @@
-import mysql from "mysql2/promise";
+import { Pool } from "pg";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import DAILY_VERSES from "@/data/daily_verses.json";
@@ -6,32 +6,34 @@ import { getAyaCount, TOTAL_AYAT } from "./arabic";
 import { isSuraId, SURA_COUNT, type SuraMeta } from "./suras";
 
 declare global {
-  var __pool: mysql.Pool | undefined;
+  var __pool: Pool | undefined;
 }
 
-function pool(): mysql.Pool {
+function pool(): Pool {
   if (!globalThis.__pool) {
-    const uri = process.env.DATABASE_URL;
-    if (!uri) throw new Error("DATABASE_URL is not set");
-    globalThis.__pool = mysql.createPool({
-      uri,
-      charset: "utf8mb4",
-      connectionLimit: 5,
-      maxIdle: 2,
-      idleTimeout: 30000,
-      enableKeepAlive: true,
-      connectTimeout: process.env.NODE_ENV === "development" ? 20000 : 5000,
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) throw new Error("DATABASE_URL is not set");
+    globalThis.__pool = new Pool({
+      connectionString,
+      max: 5,
+      idleTimeoutMillis: 30000,
+      keepAlive: true,
+      connectionTimeoutMillis: process.env.NODE_ENV === "development" ? 20000 : 5000,
     });
+    globalThis.__pool.on("error", (e) => console.error("pg pool error", e));
   }
   return globalThis.__pool;
 }
 
-const STALE = new Set(["ECONNRESET", "EPIPE", "PROTOCOL_CONNECTION_LOST"]);
+const STALE = new Set(["ECONNRESET", "EPIPE", "57P01"]);
 
-async function query(sql: string, values?: unknown[]) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = Record<string, any>;
+
+async function query(sql: string, values?: unknown[]): Promise<[Row[]]> {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await pool().query<mysql.RowDataPacket[]>(sql, values);
+      return [(await pool().query<Row>(sql, values)).rows];
     } catch (e) {
       if (attempt === 3 || !STALE.has((e as { code?: string }).code ?? "")) throw e;
     }
@@ -83,7 +85,7 @@ export async function getSuraMeta(id: number): Promise<SuraMeta | undefined> {
 
 export const getProgress = cache(async (): Promise<Progress> => {
   const [rows] = await query(
-    `SELECT sura, COUNT(*) AS done, MAX(aya) AS lastDone, MAX(updated_at) AS updatedAt
+    `SELECT sura, COUNT(*) AS done, MAX(aya) AS "lastDone", MAX(updated_at) AS "updatedAt"
      FROM faheem_translation GROUP BY sura`,
   );
   const bySura = new Map(rows.map((r) => [Number(r.sura), r]));
@@ -124,7 +126,7 @@ export async function getTranslatedVerses(): Promise<{ sura: number; aya: number
 
 export async function getSuraTranslation(sura: number): Promise<Record<number, string>> {
   const [rows] = await query(
-    "SELECT aya, text FROM faheem_translation WHERE sura = ? ORDER BY aya",
+    "SELECT aya, text FROM faheem_translation WHERE sura = $1 ORDER BY aya",
     [sura],
   );
   return Object.fromEntries(rows.map((r) => [Number(r.aya), String(r.text)]));
@@ -132,7 +134,7 @@ export async function getSuraTranslation(sura: number): Promise<Record<number, s
 
 export const getVerseTranslation = cache(async (sura: number, aya: number): Promise<string | null> => {
   const [rows] = await query(
-    "SELECT text FROM faheem_translation WHERE sura = ? AND aya = ?",
+    "SELECT text FROM faheem_translation WHERE sura = $1 AND aya = $2",
     [sura, aya],
   );
   return rows[0] ? String(rows[0].text) : null;
@@ -140,7 +142,7 @@ export const getVerseTranslation = cache(async (sura: number, aya: number): Prom
 
 export type VerseRow = { sura: number; aya: number; text: string };
 
-const toVerseRow = (r: mysql.RowDataPacket): VerseRow => ({
+const toVerseRow = (r: Row): VerseRow => ({
   sura: Number(r.sura),
   aya: Number(r.aya),
   text: String(r.text),
@@ -149,8 +151,9 @@ const toVerseRow = (r: mysql.RowDataPacket): VerseRow => ({
 export async function getVerses(refs: [number, number][]): Promise<VerseRow[]> {
   if (!refs.length) return [];
   const [rows] = await query(
-    "SELECT sura, aya, text FROM faheem_translation WHERE (sura, aya) IN (?)",
-    [refs],
+    `SELECT sura, aya, text FROM faheem_translation
+     WHERE (sura, aya) IN (SELECT * FROM unnest($1::int[], $2::int[]))`,
+    [refs.map((r) => r[0]), refs.map((r) => r[1])],
   );
   return rows.map(toVerseRow);
 }
@@ -158,7 +161,7 @@ export async function getVerses(refs: [number, number][]): Promise<VerseRow[]> {
 export async function getRecentVerses(limit: number): Promise<(VerseRow & { createdAt: Date })[]> {
   const [rows] = await query(
     `SELECT sura, aya, text, created_at FROM faheem_translation
-     ORDER BY created_at DESC, sura DESC, aya DESC LIMIT ?`,
+     ORDER BY created_at DESC, sura DESC, aya DESC LIMIT $1`,
     [limit],
   );
   return rows.map((r) => ({ ...toVerseRow(r), createdAt: new Date(r.created_at) }));
@@ -181,7 +184,7 @@ export async function getDailyVerse(date: string): Promise<VerseRow | null> {
   }
   const [rows] = await query(
     `SELECT sura, aya, text FROM faheem_translation WHERE CHAR_LENGTH(text) <= 280
-     ORDER BY MD5(CONCAT(?, ':', sura, ':', aya)) LIMIT 1`,
+     ORDER BY MD5(CONCAT($1::text, ':', sura, ':', aya)) LIMIT 1`,
     [date],
   );
   return rows[0] ? toVerseRow(rows[0]) : null;

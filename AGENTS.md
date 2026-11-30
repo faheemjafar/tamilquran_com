@@ -13,12 +13,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Public reading site for the Faheem Tamil translation of the Quran by Faheem
 Jafar (பஹீம் ஜாபர்). It is read-only: the translation is authored in the
 sibling repo `faheems-quran-tamil-translation`, which upserts
-`tamil_faheem.json` into MySQL on every push; this site reads that database.
+`tamil_faheem.json` into PostgreSQL on every push; this site reads that database.
 
 ## Setup
 
 - `npm i` (Node 20+), copy `.env.example` to `.env.local` and set
-  `DATABASE_URL=mysql://user:pass@host:3306/tamilquran` and
+  `DATABASE_URL=postgresql://user:pass@host:5432/tamilquran` and
   `NEXT_PUBLIC_SITE_URL` (used for share links and metadata). Optional:
   `NEXT_PUBLIC_REPORT_FORM_URL` (Google Form `viewform` URL for the
   per-verse "report an error" link) and `NEXT_PUBLIC_REPORT_FORM_VERSE_ENTRY`
@@ -29,13 +29,13 @@ sibling repo `faheems-quran-tamil-translation`, which upserts
 
 ## Data
 
-- MySQL table `faheem_translation(sura, aya, text, created_at, updated_at)`,
+- PostgreSQL table `faheem_translation(sura, aya, text, created_at, updated_at)`,
   PK `(sura, aya)`. Only translated verses exist as rows; a missing row means
   "not yet translated".
-- MySQL table `sura_names(id, arabic, english, tamil, meaning, place)`, 114
+- PostgreSQL table `sura_names(id, arabic, english, tamil, meaning, place)`, 114
   rows, maintained in the translation repo. Read via `getSuras()` /
   `getSuraMeta(id)` in `src/lib/db.ts` (cached 1 h, tag `suras`).
-- `src/lib/db.ts`: pooled `mysql2` connection and the translation queries
+- `src/lib/db.ts`: pooled `pg` connection (`$1` placeholders; quote camelCase aliases) and the translation queries
   (`getProgress`, `getSuraTranslation`, `getVerseTranslation`,
   `getTranslatedVerses`). These are uncached across requests (React `cache()`
   only dedupes within one request) and all pages set `export const dynamic = "force-dynamic"`, so a DB
