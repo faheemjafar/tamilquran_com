@@ -42,13 +42,18 @@ export function ProgressCard({ progress }: { progress: Progress }) {
         <span className={right}>
           <span className={num}>{progress.completedSuras}</span> / {SURA_COUNT} அத்தியாயங்கள் நிறைவு
         </span>
-        {updated && <span className={`${left} lg:border-l lg:border-line lg:px-4`}>கடைசி புதுப்பிப்பு: {updated}</span>}
+        {updated && (
+          <span className={`${left} lg:border-l lg:border-line lg:px-4`}>
+            கடைசி புதுப்பிப்பு:{" "}
+            <span className="block whitespace-nowrap text-fg lg:inline">{updated}</span>
+          </span>
+        )}
         {progress.latest && (
           <span className={right}>
             கடைசியாக மொழிபெயர்த்தது{" "}
             <Link
               href={`/sura/${progress.latest.sura}/${progress.latest.aya}`}
-              className="font-medium tabular-nums text-accent hover:underline"
+              className="block w-fit font-medium tabular-nums text-accent hover:underline lg:inline"
             >
               {progress.latest.sura}:{progress.latest.aya}
             </Link>

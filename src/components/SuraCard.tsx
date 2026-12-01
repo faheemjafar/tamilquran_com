@@ -33,16 +33,18 @@ export function SuraCard({ meta, progress }: { meta: SuraMeta; progress: SuraPro
               {meta.ar}
             </span>
           </div>
-          <p className="mt-0.5 truncate text-xs text-muted">
+          <p className="mt-0.5 text-xs text-muted">
             {meta.meaning} ·{" "}
-            {ongoing ? (
-              <span className="text-gold-ink">
-                {progress.done} / {progress.total}
-              </span>
-            ) : (
-              progress.total
-            )}{" "}
-            வசனங்கள்
+            <span className="whitespace-nowrap">
+              {ongoing ? (
+                <span className="text-gold-ink">
+                  {progress.done} / {progress.total}
+                </span>
+              ) : (
+                progress.total
+              )}{" "}
+              வசனங்கள்
+            </span>
           </p>
         </div>
       </div>

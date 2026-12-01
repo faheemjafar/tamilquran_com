@@ -111,8 +111,9 @@ export default async function HomePage() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-xs text-muted">
-                        {meta.meaning} · {progress.suras[meta.id - 1].total} வசனங்கள்
+                      <p className="min-w-0 text-xs text-muted">
+                        {meta.meaning} ·{" "}
+                        <span className="whitespace-nowrap">{progress.suras[meta.id - 1].total} வசனங்கள்</span>
                       </p>
                       <span className="shrink-0 rounded-full bg-soft px-1.5 py-px text-[11px] text-muted">அரபு மட்டும்</span>
                     </div>
