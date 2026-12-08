@@ -17,7 +17,7 @@ sibling repo `faheems-quran-tamil-translation`, which upserts
 
 ## Setup
 
-- `npm i` (Node 20+), copy `.env.example` to `.env.local` and set
+- `npm i` (Node 22+, pinned via `engines.node` in `package.json`, which Nixpacks uses to pick the Node version), copy `.env.example` to `.env.local` and set
   `DATABASE_URL=postgresql://user:pass@host:5432/tamilquran` and
   `NEXT_PUBLIC_SITE_URL` (used for share links and metadata). Optional:
   `NEXT_PUBLIC_REPORT_FORM_URL` (Google Form `viewform` URL for the
