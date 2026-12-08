@@ -150,7 +150,11 @@ v18 (Arabic, `src/fonts/UthmanicHafs18.ttf`, free to use/distribute, no
 modification). The font and `arabic_hafs.json` are a matched pair from the
 same KFGQPC release: the Complex's encoding differs from Tanzil's (sukun is
 U+06E1, silent-letter mark is U+0652, no tatweel under dagger alif), so do not
-mix this font with Tanzil text or vice versa. Al Qalam
+mix this font with Tanzil text or vice versa. Decorative sura names (home
+page cards and rows, sura page heading, single-verse header) use Quran.com's `sura_names` ligature font
+(`src/fonts/SuraNames.woff2`, from `verses.quran.foundation/fonts/quran/surah-names/v1/`)
+via `SuraNameArt`: the zero-padded sura number (`004`) renders as the
+calligraphic name, with the plain Arabic name as `sr-only` text. Al Qalam
 (`src/fonts/AlQalam.ttf`) is only used by the Open Graph cards. The site
 logo is `public/logo.webp` (header); `src/app/icon.png` and
 `src/app/apple-icon.png` are resized from it. Each Arabic verse is followed by its Arabic-Indic number from

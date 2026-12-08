@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProgressCard } from "@/components/ProgressCard";
 import { SuraCard } from "@/components/SuraCard";
+import { SuraNameArt } from "@/components/SuraNameArt";
 import { BismillahArt } from "@/components/BismillahArt";
 import { ContinueReading } from "@/components/ContinueReading";
 import { DailyVerse } from "@/components/DailyVerse";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
 };
 
-const GRID = "grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3";
+const GRID = "grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 xl:grid-cols-3";
 
 export default async function HomePage() {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
@@ -42,7 +43,9 @@ export default async function HomePage() {
           திருக்குர்ஆன் தமிழாக்கம்
         </h1>
         <p className="mx-auto mt-1 max-w-3xl text-pretty text-sm text-muted">
-          புதிய மொழிபெயர்ப்பு படிப்படியாகச் சேர்க்கப்படுகிறது, இன்ஷா அல்லாஹ்
+          புதிய மொழிபெயர்ப்பு படிப்படியாகச் சேர்க்கப்பட்டு வருகிறது.
+          <br />
+          விரைவில் முழுமையடையும், இன்ஷா அல்லாஹ்
         </p>
         <ContinueReading />
       </section>
@@ -75,7 +78,7 @@ export default async function HomePage() {
                 <span className="text-sm font-normal tabular-nums text-muted">({pending.length})</span>
               </h2>
               <p className="mt-0.5 text-xs text-muted">
-                இவற்றுக்குத் தமிழ் மொழிபெயர்ப்பு இன்னும் இல்லை; அரபு மூலம் மட்டும் உள்ளது.
+                இவற்றின் தமிழ் மொழிபெயர்ப்பு விரைவில் சேர்க்கப்படும், இன்ஷா அல்லாஹ். இப்போதைக்கு அரபு மூலத்தை வாசிக்கலாம்.
               </p>
             </div>
             <svg
@@ -106,9 +109,7 @@ export default async function HomePage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="truncate text-sm font-medium">{meta.ta}</h3>
-                      <span className="arabic !text-lg !leading-none text-fg/70" lang="ar">
-                        {meta.ar}
-                      </span>
+                      <SuraNameArt meta={meta} className="shrink-0 text-2xl text-fg/70" />
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <p className="min-w-0 text-xs text-muted">

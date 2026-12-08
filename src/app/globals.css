@@ -95,6 +95,15 @@ body {
   overflow-wrap: normal;
 }
 
+.sura-name {
+  font-family: var(--font-sura-names);
+  font-feature-settings: "liga", "calt";
+  line-height: 1;
+  direction: rtl;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
 .bismillah {
   font-family: var(--font-bismillah);
   line-height: 1.6;

@@ -35,6 +35,13 @@ const arabic = localFont({
   display: "block",
 });
 
+const suraNames = localFont({
+  src: "../fonts/SuraNames.woff2",
+  variable: "--font-sura-names",
+  display: "block",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_TITLE, template: `%s | ${SITE_TITLE}` },
@@ -57,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ta"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${tamilSans.variable} ${tamilVerse.variable} ${arabic.variable} ${amiri.variable} h-full antialiased`}
+      className={`${tamilSans.variable} ${tamilVerse.variable} ${arabic.variable} ${amiri.variable} ${suraNames.variable} h-full antialiased`}
     >
       <head>
         <InlineScript html={THEME_INIT} />

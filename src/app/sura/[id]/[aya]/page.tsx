@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReadingSettings } from "@/components/ReadingSettings";
+import { SuraNameArt } from "@/components/SuraNameArt";
 import { Verse } from "@/components/Verse";
 import { getArabicAya, getAyaCount } from "@/lib/arabic";
 import { getSuraMeta, getVerseTranslation } from "@/lib/db";
@@ -66,7 +67,7 @@ export default async function VersePage({ params }: { params: Promise<Params> })
 
       <div className="mt-6 rounded-2xl border border-line bg-elev shadow-sm">
         <div className="border-b border-line px-4 py-3 text-center text-sm text-muted sm:px-5">
-          ஸூரா {sura}. {meta.ta} <span className="arabic !text-lg" lang="ar">{meta.ar}</span>, வசனம் {aya}
+          ஸூரா {sura}. {meta.ta} <SuraNameArt meta={meta} className="mx-1 align-middle text-2xl text-fg/80" />, வசனம் {aya}
         </div>
         <div className="px-2 sm:px-0">
           <Verse sura={sura} aya={aya} suraName={meta.ta} arabic={getArabicAya(sura, aya)} tamil={tamil} linkNumber={false} pendingNote />

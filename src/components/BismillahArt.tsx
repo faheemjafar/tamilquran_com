@@ -19,25 +19,20 @@ function Ornament({ flip = false }: { flip?: boolean }) {
   );
 }
 
-export function BismillahArt({ size = "lg", uthmani = false }: { size?: "lg" | "md"; uthmani?: boolean }) {
+const SIZES = {
+  lg: "text-[clamp(1.5rem,7vw,3.75rem)]",
+  md: "text-[clamp(1.5rem,7vw,3rem)]",
+  sm: "text-[clamp(1.5rem,5vw,1.75rem)]",
+};
+
+export function BismillahArt({ size = "lg" }: { size?: keyof typeof SIZES }) {
   return (
     <div className="flex items-center justify-center gap-4" role="img" aria-label={BISMILLAH}>
-      <Ornament />
-      <span
-        lang="ar"
-        dir="rtl"
-        aria-hidden
-        className={
-          uthmani
-            ? "arabic min-w-0 !text-center text-accent"
-            : `bismillah shrink-0 text-accent ${
-                size === "lg" ? "text-[clamp(1.5rem,7vw,3.75rem)]" : "text-[clamp(1.5rem,7vw,3rem)]"
-              }`
-        }
-      >
-        {uthmani ? BISMILLAH : "\uFDFD"}
+      {size !== "sm" && <Ornament />}
+      <span lang="ar" dir="rtl" aria-hidden className={`bismillah shrink-0 text-accent ${SIZES[size]}`}>
+        {"\uFDFD"}
       </span>
-      <Ornament flip />
+      {size !== "sm" && <Ornament flip />}
     </div>
   );
 }

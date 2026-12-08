@@ -9,14 +9,16 @@ export function ProgressCard({ progress }: { progress: Progress }) {
         new Date(progress.updatedAt),
       )
     : null;
-  const num = "font-semibold tabular-nums text-fg";
-  const wide = "lg:flex-auto lg:whitespace-nowrap";
-  const left = `${wide} pr-3`;
-  const right = `${wide} border-l border-line pl-3 lg:px-4`;
+  const stat = (label: string, value: React.ReactNode) => (
+    <div className="flex min-w-0 flex-col">
+      <dt className="order-2 mt-0.5 text-xs text-muted">{label}</dt>
+      <dd className="order-1 text-sm font-semibold tabular-nums text-fg">{value}</dd>
+    </div>
+  );
   return (
     <section
       aria-label="மொழிபெயர்ப்பின் முன்னேற்றம்"
-      className="rounded-xl border border-line bg-elev px-4 py-3 shadow-sm"
+      className="rounded-xl bg-soft px-4 py-3"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <h2 className="text-sm font-semibold">மொழிபெயர்ப்பின் முன்னேற்றம்</h2>
@@ -27,39 +29,40 @@ export function ProgressCard({ progress }: { progress: Progress }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pct)}
-        className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-soft"
+        className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line"
       >
         <div
           className="h-full rounded-full bg-gradient-to-r from-accent to-gold transition-[width]"
           style={{ width: `${Math.max(pct, 0.5)}%` }}
         />
       </div>
-      <div className="mt-2.5 grid grid-cols-2 gap-y-1.5 text-xs text-muted lg:flex">
-        <span className={`${left} lg:pr-4`}>
-          <span className={num}>{progress.doneAyat.toLocaleString("en-IN")}</span> /{" "}
-          {progress.totalAyat.toLocaleString("en-IN")} வசனங்கள்
-        </span>
-        <span className={right}>
-          <span className={num}>{progress.completedSuras}</span> / {SURA_COUNT} அத்தியாயங்கள் நிறைவு
-        </span>
-        {updated && (
-          <span className={`${left} lg:border-l lg:border-line lg:px-4`}>
-            கடைசி புதுப்பிப்பு:{" "}
-            <span className="block whitespace-nowrap text-fg lg:inline">{updated}</span>
-          </span>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4">
+        {stat(
+          "வசனங்கள்",
+          <>
+            {progress.doneAyat.toLocaleString("en-IN")}
+            <span className="font-normal text-muted"> / {progress.totalAyat.toLocaleString("en-IN")}</span>
+          </>,
         )}
-        {progress.latest && (
-          <span className={right}>
-            கடைசியாக மொழிபெயர்த்தது{" "}
+        {stat(
+          "நிறைவுற்ற அத்தியாயங்கள்",
+          <>
+            {progress.completedSuras}
+            <span className="font-normal text-muted"> / {SURA_COUNT}</span>
+          </>,
+        )}
+        {updated && stat("கடைசி புதுப்பிப்பு", updated)}
+        {progress.latest &&
+          stat(
+            "கடைசியாக மொழிபெயர்த்தது",
             <Link
               href={`/sura/${progress.latest.sura}/${progress.latest.aya}`}
-              className="block w-fit font-medium tabular-nums text-accent hover:underline lg:inline"
+              className="text-accent hover:underline"
             >
               {progress.latest.sura}:{progress.latest.aya}
-            </Link>
-          </span>
-        )}
-      </div>
+            </Link>,
+          )}
+      </dl>
     </section>
   );
 }

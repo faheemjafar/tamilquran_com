@@ -6,8 +6,10 @@ import { ReadingSettings } from "@/components/ReadingSettings";
 import { ReadingTracker } from "@/components/ReadingTracker";
 import { Verse } from "@/components/Verse";
 import { BismillahArt } from "@/components/BismillahArt";
+import { SuraNameArt } from "@/components/SuraNameArt";
+import { TamilText } from "@/components/TamilText";
 import { getArabicAya, getAyaCount, hasBismillahHeading } from "@/lib/arabic";
-import { getProgress, getSuraMeta, getSuras, getSuraTranslation, type Progress } from "@/lib/db";
+import { getProgress, getSuraMeta, getSuras, getSuraTranslation, getVerseTranslation, type Progress } from "@/lib/db";
 import { PLACE_TA, type SuraMeta } from "@/lib/suras";
 
 export const dynamic = "force-dynamic";
@@ -93,7 +95,12 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
   const meta = await getSuraMeta(id);
   if (!meta) notFound();
 
-  const [translation, progress, suras] = await Promise.all([getSuraTranslation(id), getProgress(), getSuras()]);
+  const [translation, progress, suras, bismillahTa] = await Promise.all([
+    getSuraTranslation(id),
+    getProgress(),
+    getSuras(),
+    hasBismillahHeading(id) ? getVerseTranslation(1, 1) : null,
+  ]);
   const total = getAyaCount(id);
   const sp = progress.suras[id - 1];
   const done = sp.done;
@@ -112,9 +119,7 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
       <header className="mt-4 rounded-2xl border border-line bg-elev px-4 py-3 text-center shadow-sm sm:px-6 sm:py-4">
         <p className="text-xs text-muted">ஸூரா {id}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{meta.ta}</h1>
-        <p className="arabic !text-center !text-3xl !leading-normal text-accent sm:!text-4xl" lang="ar">
-          {meta.ar}
-        </p>
+        <SuraNameArt meta={meta} className="block py-2 text-center text-5xl text-accent sm:text-6xl" />
         <p className="text-lg text-fg sm:text-xl">{meta.meaning}</p>
         <p className="text-sm text-muted">
           {meta.en} · {PLACE_TA[meta.place]}வில் அருளப்பட்டது · {total} வசனங்கள்
@@ -134,11 +139,6 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
             இந்த அத்தியாயத்தின் மொழிபெயர்ப்பு விரைவில் தொடங்கப்படும், இன்ஷா அல்லாஹ்.
           </p>
         )}
-        {sp.status === "completed" && (
-          <p className="mt-2 inline-block rounded-full bg-accent-soft px-3 py-1 text-xs text-accent">
-            இந்த அத்தியாயம் முழுமையாக மொழிபெயர்க்கப்பட்டுள்ளது, அல்ஹம்துலில்லாஹ்.
-          </p>
-        )}
         <div>
           <PlaySuraButton sura={id} name={meta.ta} bismillah={hasBismillahHeading(id)} />
         </div>
@@ -153,8 +153,13 @@ export default async function SuraPage({ params }: { params: Promise<Params> }) 
       )}
 
       {hasBismillahHeading(id) && (
-        <div className="mt-8">
-          <BismillahArt uthmani />
+        <div className="mx-auto mt-8 max-w-3xl text-center">
+          <BismillahArt size="sm" />
+          {bismillahTa && (
+            <p className="mt-3 text-sm text-muted" lang="ta" data-tamil-line>
+              <TamilText text={bismillahTa} />
+            </p>
+          )}
         </div>
       )}
 
