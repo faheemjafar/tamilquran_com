@@ -89,8 +89,9 @@ enclosing `<article>`, so keep those attributes on `Verse`.
 `<html data-read>`; CSS in `globals.css` hides `[data-arabic-line]` or
 `[data-tamil-line]` accordingly. Untranslated verses (`article[data-no-tamil]`)
 keep their Arabic even in `ta` mode, and the `ta` option is disabled on
-untranslated single-verse pages. The font-size steppers move in 10% steps of
-the default size. In `ar` mode the sura page's `[data-mushaf]`
+untranslated single-verse pages. The font-size steppers sit in an "Aa"
+popover (`FontSize` in `ReadingSettings`) and move in 10% steps of the default
+size; the default is the minimum (smaller stored values are ignored). In `ar` mode the sura page's `[data-mushaf]`
 verse list also flows as continuous text (verse headers and actions hidden).
 `ReadingTracker` only saves `lastRead` after 15 s on a sura, or at once when
 the saved position is already in that sura.

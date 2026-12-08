@@ -56,7 +56,7 @@ export const viewport: Viewport = {
   themeColor: "#faf7f0",
 };
 
-const THEME_INIT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");var f=localStorage.getItem("verseScale");if(f)document.documentElement.style.setProperty("--verse-size",f+"rem");var a=localStorage.getItem("arabicScale2");if(a)document.documentElement.style.setProperty("--arabic-size",a+"rem");var r=localStorage.getItem("readMode");if(r)document.documentElement.dataset.read=r;}catch(e){}})();`;
+const THEME_INIT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");var f=localStorage.getItem("verseScale");if(f>1.25)document.documentElement.style.setProperty("--verse-size",f+"rem");var a=localStorage.getItem("arabicScale2");if(a>2.1)document.documentElement.style.setProperty("--arabic-size",a+"rem");var r=localStorage.getItem("readMode");if(r)document.documentElement.dataset.read=r;}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

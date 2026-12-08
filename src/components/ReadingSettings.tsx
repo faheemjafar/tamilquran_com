@@ -1,35 +1,73 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { notify, useStored, useStoredNumber } from "@/lib/clientStore";
 
-type Cfg = { key: string; prop: string; min: number; max: number; def: number };
+type Cfg = { key: string; prop: string; max: number; def: number };
 
 const STEP = 10;
-const VERSE: Cfg = { key: "verseScale", prop: "--verse-size", min: 80, max: 160, def: 1.25 };
-const ARABIC: Cfg = { key: "arabicScale2", prop: "--arabic-size", min: 70, max: 150, def: 2.1 };
+const VERSE: Cfg = { key: "verseScale", prop: "--verse-size", max: 160, def: 1.25 };
+const ARABIC: Cfg = { key: "arabicScale2", prop: "--arabic-size", max: 150, def: 2.1 };
 
 function Stepper({ label, glyph, cfg }: { label: string; glyph: string; cfg: Cfg }) {
-  const pct = Math.round(useStoredNumber(cfg.key, cfg.def) / cfg.def * 10) * 10;
+  const pct = Math.max(100, Math.round(useStoredNumber(cfg.key, cfg.def) / cfg.def * 10) * 10);
   const set = (next: number) => {
-    const rem = Math.round(cfg.def * Math.min(cfg.max, Math.max(cfg.min, next)) * 100) / 10000;
+    const rem = Math.round(cfg.def * Math.min(cfg.max, Math.max(100, next)) * 100) / 10000;
     document.documentElement.style.setProperty(cfg.prop, `${rem}rem`);
     localStorage.setItem(cfg.key, String(rem));
     notify();
   };
+  const btn = "px-3 py-1.5 text-sm hover:bg-soft disabled:opacity-40 disabled:hover:bg-transparent";
   return (
-    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-      <span className="hidden text-xs text-muted sm:inline">{label}</span>
+    <div className="flex items-center justify-between gap-4">
+      <span className="text-sm text-muted">{label}</span>
       <div className="flex items-center overflow-hidden rounded-md border border-line">
-        <button type="button" onClick={() => set(pct - STEP)} disabled={pct <= cfg.min} aria-label={`${label} சிறிதாக்கு`} className="border-r border-line px-2 py-1.5 sm:border-r-0 text-sm hover:bg-soft disabled:opacity-40 disabled:hover:bg-transparent sm:px-2.5 sm:py-1">
+        <button type="button" onClick={() => set(pct - STEP)} disabled={pct <= 100} aria-label={`${label} சிறிதாக்கு`} className={`border-r border-line ${btn}`}>
           {glyph}-
         </button>
-        <span className="hidden min-w-[3.25rem] border-x border-line px-2 text-center text-xs tabular-nums text-muted sm:block">
-          {pct}%
-        </span>
-        <button type="button" onClick={() => set(pct + STEP)} disabled={pct >= cfg.max} aria-label={`${label} பெரிதாக்கு`} className="px-2 py-1.5 text-sm hover:bg-soft disabled:opacity-40 disabled:hover:bg-transparent sm:px-2.5 sm:py-1">
+        <button type="button" onClick={() => set(pct + STEP)} disabled={pct >= cfg.max} aria-label={`${label} பெரிதாக்கு`} className={btn}>
           {glyph}+
         </button>
       </div>
+    </div>
+  );
+}
+
+function FontSize() {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  return (
+    <div ref={root} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-label="எழுத்து அளவு"
+        aria-expanded={open}
+        aria-controls="font-size"
+        className="rounded-md border border-line bg-elev px-2.5 py-1.5 text-xs hover:bg-soft sm:py-1 sm:text-sm"
+      >
+        Aa
+      </button>
+      {open && (
+        <div id="font-size" className="absolute right-0 top-full z-30 mt-2 w-56 space-y-3 rounded-lg border border-line bg-elev p-3 shadow-md">
+          <Stepper label="அரபு" glyph="ع" cfg={ARABIC} />
+          <Stepper label="தமிழ்" glyph="அ" cfg={VERSE} />
+        </div>
+      )}
     </div>
   );
 }
@@ -84,11 +122,10 @@ function JumpToVerse({ verses }: { verses: number }) {
 
 export function ReadingSettings({ verses, tamil = true }: { verses?: number; tamil?: boolean }) {
   return (
-    <div className="flex flex-nowrap items-center justify-between gap-x-1.5 sm:justify-center sm:gap-x-6">
+    <div className="flex flex-nowrap items-center justify-center gap-x-3 sm:gap-x-4">
       <ReadMode tamil={tamil} />
       {verses && <JumpToVerse verses={verses} />}
-      <Stepper label="அரபு" glyph="ع" cfg={ARABIC} />
-      <Stepper label="தமிழ்" glyph="அ" cfg={VERSE} />
+      <FontSize />
     </div>
   );
 }
