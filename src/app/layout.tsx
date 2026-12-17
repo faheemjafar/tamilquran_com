@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AudioBar } from "@/components/AudioBar";
 import { InlineScript } from "@/components/InlineScript";
-import { ClarityAnalytics } from "@/components/ClarityAnalytics";
+import { SmartlookAnalytics } from "@/components/SmartlookAnalytics";
 import { SITE_NAME, SITE_TAGLINE, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -80,7 +80,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter />
         <AudioBar />
-        <ClarityAnalytics />
+        <SmartlookAnalytics />
       </body>
     </html>
   );

@@ -73,8 +73,8 @@ is the fallback when the database is unreachable.
 and `public/icon-512.png` (`public/logo.webp` on the `#faf7f0` background, generated with `sharp`).
 `next.config.ts` sets basic security headers for every route (no CSP).
 Hosted on Vercel, which builds on push; there is no separate CI workflow.
-Analytics: Microsoft Clarity (`@microsoft/clarity`, project `zqof0lcirr`),
-initialised by `<ClarityAnalytics />` in the root layout, production builds only.
+Analytics: Smartlook (`smartlook-client`, key `b1074a2b5b1175feae769d4491771855af8d2271`, region `eu`),
+initialised by `<SmartlookAnalytics />` in the root layout, production builds only.
 
 ## Reader state
 
