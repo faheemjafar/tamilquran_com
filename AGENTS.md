@@ -73,6 +73,12 @@ is the fallback when the database is unreachable.
 and `public/icon-512.png` (`public/logo.webp` on the `#faf7f0` background, generated with `sharp`).
 `next.config.ts` sets basic security headers for every route (no CSP).
 Hosted on Vercel, which builds on push; there is no separate CI workflow.
+It can also be deployed with the `Dockerfile` (Dokploy, build type
+Dockerfile): `output: "standalone"` in `next.config.ts`, final image runs
+`node server.js` on port 3000 (about 110 MB RAM). `DATABASE_URL` is a runtime
+env var; `NEXT_PUBLIC_*` values are inlined at build time, so pass them as
+build args. `src/fonts/AlQalam.ttf` is read via `fs` by `og.tsx`, so it is
+added to the trace with `outputFileTracingIncludes`.
 Analytics: Microsoft Clarity (`@microsoft/clarity`, project `zqof0lcirr`),
 initialised by `<ClarityAnalytics />` in the root layout, production builds only.
 
