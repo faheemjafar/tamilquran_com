@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 };
 
 const TAMIL_SOURCES = [
+  "முஃப்தி உமர் ஷரீப் காசிமி",
   "பீ. ஜைனுலாப்தீன்",
   "ஜான் டிரஸ்ட் (Jan Trust)",
   "இஸ்லாமிய நிறுவனம் அறக்கட்டளை",
   "மன்னர் பஹத் வளாகம்",
-  "முஃப்தி உமர் ஷரீப் காசிமி",
 ];
 
 const ENGLISH_SOURCES = [
