@@ -6,6 +6,7 @@ import { SITE_NAME_EN, SITE_URL, TRANSLATOR } from "./site";
 export const OG_SIZE = { width: 1200, height: 630 };
 
 const font = readFile(join(process.cwd(), "src/fonts/AlQalam.ttf"));
+const logo = readFile(join(process.cwd(), "public/icon-512.png"), "base64").then((data) => `data:image/png;base64,${data}`);
 
 function Line({ text, style }: { text: string; style: React.CSSProperties }) {
   return (
@@ -33,24 +34,9 @@ export async function ogCard(heading?: string) {
           borderBottom: "16px solid #0f6b4f",
         }}
       >
-        <div
-          style={{
-            width: 168,
-            height: 168,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "#0f6b4f",
-            borderRadius: 36,
-            color: "#fff",
-            fontFamily: "AlQalam",
-            fontSize: 124,
-            lineHeight: 1,
-          }}
-        >
-          ق
-        </div>
-        <Line text={heading ?? SITE_NAME_EN} style={{ marginTop: 40, fontSize: heading ? 104 : 84 }} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={await logo} width={256} height={256} alt="" style={{ margin: "-26px 0" }} />
+        <Line text={heading ?? SITE_NAME_EN} style={{ marginTop: 8, fontSize: heading ? 104 : 84 }} />
         <Line
           text={heading ? `${SITE_NAME_EN} · ${TRANSLATOR.en}` : `Translation by ${TRANSLATOR.en}`}
           style={{ marginTop: 12, fontSize: 36, color: "#5f6b64" }}
