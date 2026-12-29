@@ -17,3 +17,17 @@ npm run dev
 ```
 
 See `AGENTS.md` for the data model and project conventions.
+
+## License
+
+The source code is open source under the [MIT License](LICENSE). You are free to
+use, change and share it, as long as you keep the copyright notice crediting
+Faheem Jafar.
+
+The Tamil translation is not covered by the MIT License. It is
+© Faheem Jafar, licensed under
+[CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/): you may share it
+with credit, but not publish altered versions.
+
+The Arabic Quran text, fonts and recitations belong to their respective owners
+and remain under their own terms.
